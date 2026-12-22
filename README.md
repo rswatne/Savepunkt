@@ -1,10 +1,10 @@
-# Savepunkt 7.4
+# Savepunkt 1.0
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
-[Download the Windows executable](dist/Savepunkt-7.4.exe?raw=true) · [Save Detector preview](docs/Save-Detector.png)
+[Download Savepunkt 1.0 for Windows or USB](https://github.com/rswatne/Savepunkt/releases/tag/v1.0.0) · [Save Detector preview](docs/Save-Detector.png)
 
-![Savepunkt with example folders](docs/Savepunkt-7.4-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.0-light.png)
 
 ## Getting started
 
@@ -22,10 +22,7 @@ Run the following command in Windows PowerShell from the repository root.
 .\build.ps1
 ```
 
-The script produces Savepunkt-7.4.exe in the repository root. The prebuilt copy is in dist.
-
-## Notes
-
+The script produces Savepunkt-1.0.exe in the repository root. The prebuilt copy is in dist.
 The embedded game database is an extract of https://github.com/mtkennerly/ludusavi-manifest. See LICENSE.
 
 The Cracked Games category identifies possible save locations by folder names. It cannot determine licensing status. Only back up files you have the right to copy. Check the file list in Preview. The filename filter excludes common executable and archive types but cannot classify every file. Standard folder selection outside this category does not apply this filter.
@@ -54,6 +51,17 @@ Optional writer matching checks recent Windows Security event 4663 write records
 
 For a one-time backup on exit, select backup sources and destination first, open Save Detector, add a monitored folder, select a running game window, enable backup on exit and confirm. Leave the detector open. The selected backup sources are copied, even if no changes were detected. Stop or close the detector before exit to disarm. Automatic backup does not run as a background service.
 
-## Bundled executable SHA-256
 
-    E98C8DAD378833D635D52C38DAF76B0FD8D4026882FE209A483D41D4F3826914
+
+## Portable mode
+
+Extract the entire portable ZIP to a writable folder. Keep Data and its Savepunkt.portable marker beside the executable. The title bar shows Portable when enabled. A fresh portable package has no personal profiles or history.
+
+To bring existing settings, copy the regular executable to a new writable folder on the USB drive. Run it on your original PC. Open Settings > Portable mode > Turn on, confirm and reopen the app. The original local files remain. If Data already contains settings, those are used instead of importing local data.
+
+Turn off switches to the local store on the next launch. It does not delete portable profiles or merge them into the local store. Always close Savepunkt before unplugging the drive.
+
+Portable settings and history contain unencrypted paths. They do not include backup content. Check source paths and select the correct destination before backup if the username or drive letters change. Use Windows migration to restore existing backups.
+
+
+

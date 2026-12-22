@@ -1,5 +1,6 @@
-$c="C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
-& "$c\csc.exe" /nologo /r:System.Xml.dll /r:System.Web.Extensions.dll /resource:applications.json,applications /target:winexe /out:Savepunkt-7.4.exe /r:"$c\WPF\PresentationFramework.dll" /r:"$c\WPF\PresentationCore.dll" /r:"$c\WPF\WindowsBase.dll" /r:System.Xaml.dll /resource:db,db /resource:LICENSE,license Savepunkt-7.4.cs
+﻿$c="C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
+& "$c\csc.exe" /nologo /r:System.Xml.dll /r:System.Web.Extensions.dll /resource:applications.json,applications /target:winexe /out:Savepunkt-1.0.exe /r:"$c\WPF\PresentationFramework.dll" /r:"$c\WPF\PresentationCore.dll" /r:"$c\WPF\WindowsBase.dll" /r:System.Xaml.dll /resource:db,db /resource:LICENSE,license Savepunkt-1.0.cs
+
 
 
 
