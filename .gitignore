@@ -1,0 +1,9 @@
+/*.exe
+/work/
+*.tmp
+*.user
+*.pdb
+session.json
+profil-*.json
+historikk.txt
+Savepunkt.tsv
