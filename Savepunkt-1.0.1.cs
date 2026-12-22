@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -11,9 +11,9 @@ using F=System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Savepunkt")]
 [assembly: System.Reflection.AssemblyProduct("Savepunkt")]
 [assembly: System.Reflection.AssemblyDescription("Backup and restore for Windows")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1")]
 class Savepunkt {
 static Dictionary<string,string> titles=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
 static string Resource(string key){
@@ -989,8 +989,28 @@ static void DialogTheme(Window dialog){
  if(button!=null)button.Foreground=Paint("19243F");
  }
 }
+const string DonationUrl="https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK";
+static void BindDonation(Window dialog){
+ var button=(Button)dialog.FindName("Donate");
+ var hint=(TextBlock)dialog.FindName("DonationHint");
+ Uri uri;
+ if(!Uri.TryCreate(DonationUrl,UriKind.Absolute,out uri)||uri.Scheme!="https"||!uri.IsDefaultPort||uri.UserInfo!=""||
+    !(new[]{"www.paypal.com","paypal.com","paypal.me","www.paypal.me"}).Contains(uri.Host)||uri.AbsolutePath=="/"){
+  button.IsEnabled=false;
+  hint.Text="Donation link unavailable.";
+  return;
+ }
+ button.ToolTip=uri.AbsoluteUri;
+ button.Click+=(sender,e)=>{
+  try{
+   using(var browser=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true})){}
+  }catch(Exception){
+   MessageBox.Show(dialog,"Could not open your browser. Check your default browser settings and try again.","Savepunkt");
+  }
+ };
+}
 static Window SettingsWindow(){
- var d=(Window)XamlReader.Parse(SettingsUI);DialogTheme(d);BindStorage(d);
+ var d=(Window)XamlReader.Parse(SettingsUI);DialogTheme(d);BindStorage(d);BindDonation(d);
  var label=(TextBlock)d.FindName("CurrentFolder");
  Action refresh=()=>label.Text=dest??"No destination selected";
  refresh();
@@ -1004,12 +1024,13 @@ static Window SettingsWindow(){
 static void TestSettings(){
  var d=SettingsWindow();
  var about=(Expander)d.FindName("AboutSection");var terms=(Expander)d.FindName("Licenses");
+ if(((Button)d.FindName("Donate")).IsEnabled!=(DonationUrl.Length>0))throw new Exception("Donation button");
  if(about.IsExpanded||terms.IsExpanded)throw new Exception("Collapsed");
  about.IsExpanded=true;terms.IsExpanded=true;
  d.Measure(new Size(650,600));d.Arrange(new Rect(0,0,650,600));
  var license=((TextBox)d.FindName("Terms")).Text;
  if(!license.Contains("Matthew T. Kennerly")||!license.Contains("MIT License")||!license.Contains("SOFTWARE OR THE USE")&&!license.Contains("DEALINGS IN THE"))throw new Exception("License");
- Console.WriteLine("Settings OK");
+ if(DonationUrl.Length>0 && (string)((Button)d.FindName("Donate")).ToolTip!=DonationUrl)throw new Exception("Donation URL");Console.WriteLine("Settings OK");
 }
 const string SettingsUI=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt  ·  Settings' Width='650' Height='600' MinWidth='460' MinHeight='380' WindowStartupLocation='CenterOwner' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14'>
 <DockPanel Margin='24'>
@@ -1025,8 +1046,12 @@ const string SettingsUI=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006
 <DockPanel><Button Name='ChangeFolder' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Choose folder</Button><StackPanel>
 <TextBlock FontWeight='SemiBold'>Destination for current selection</TextBlock><TextBlock Name='CurrentFolder' TextWrapping='Wrap' Margin='0,5,0,0' Foreground='{DynamicResource tone425279}'/></StackPanel></DockPanel></Border>
 <Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' Margin='0,12,0,0'>
+<DockPanel><Button Name='Donate' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0' Padding='14,9'>Donate with PayPal</Button>
+<StackPanel><TextBlock FontWeight='SemiBold'>Support Savepunkt</TextBlock>
+<TextBlock Name='DonationHint' TextWrapping='Wrap' Margin='0,5,0,0' Foreground='{DynamicResource tone425279}'>Opens PayPal in your default browser.</TextBlock></StackPanel></DockPanel></Border>
+<Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' Margin='0,12,0,0'>
 <Expander Header='About Savepunkt' Name='AboutSection' Foreground='{DynamicResource tone19243F}' FontWeight='SemiBold'><StackPanel Margin='6,12,0,0'>
-<TextBlock>Savepunkt 1.0</TextBlock>
+<TextBlock>Savepunkt 1.0.1</TextBlock>
 <Expander Name='Licenses' Header='Third-party licenses' Foreground='{DynamicResource tone403798}' Margin='0,12,0,0'><StackPanel Margin='0,10,0,0'>
 <TextBlock Foreground='{DynamicResource tone19243F}'>Ludusavi Manifest · MIT</TextBlock>
 <TextBlock FontWeight='Normal' Foreground='{DynamicResource tone425279}' TextWrapping='Wrap' Margin='0,4,0,8'>Local game database excerpt based on PCGamingWiki data.&#10;https://github.com/mtkennerly/ludusavi-manifest</TextBlock>
@@ -1867,7 +1892,7 @@ if(args.Length==1&&args[0]=="test"){
  if(args.Length==1&&args[0]=="test"){w.Measure(new Size(960,760));w.Arrange(new Rect(0,0,960,760));var first=Items().First();first.ApplyTemplate();var exp=(Button)first.Template.FindName("Expand",first);exp.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,exp));if(((StackPanel)first.Template.FindName("Files",first)).Visibility!=Visibility.Visible)throw new Exception("Details");TestFrame();TestNew();ThemeTest();TestSizes();DetectorTest();StorageTest();Console.WriteLine("Tests OK");return;} w.ShowDialog();
 }
 const string FileText=@"
-<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.0' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
+<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.0.1' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
 <Window.Resources><Style x:Key='SmallCheck' TargetType='CheckBox'>
 <Setter Property='Cursor' Value='Hand'/>
 <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='CheckBox'>
@@ -1976,11 +2001,3 @@ const string FileText=@"
 </Grid></Border></Grid></Window>
 ";
 }
-
-
-
-
-
-
-
-
