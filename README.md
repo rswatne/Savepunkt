@@ -1,14 +1,50 @@
-# Savepunkt 1.0.2
+# Savepunkt 1.1.0
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
-[**Windows EXE**](dist/Savepunkt-1.0.2.exe) · [**Portable ZIP**](dist/Savepunkt-1.0.2-portable.zip) · [SHA-256 checksums](dist/SHA256SUMS.txt) · [Save Detector preview](docs/Save-Detector.png)
+[**Windows EXE**](dist/Savepunkt-1.1.0.exe) · [**Portable ZIP**](dist/Savepunkt-1.1.0-portable.zip) · [SHA-256 checksums](dist/SHA256SUMS.txt) · [Save Detector preview](docs/Save-Detector.png)
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.0.2-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.1.0-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.0.2-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.1.0-dark.png)
+
+## What's new in 1.1.0
+
+Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backup options and schedule** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
+
+![Savepunkt Dashboard](docs/dashboard-dark.png)
+
+### Check, compare and compress
+
+Choose **Dashboard → Open backup** or open the tools for a backup in **History**. Verification reads each indexed file and checks SHA-256. It cannot identify files missing from the original index or authenticate a modified index. Compare treats the first folder as the older backup and shows added, removed and changed paths using the two indexes. Verify each backup separately to check the actual data.
+
+**Export verified ZIP** copies indexed files and backup metadata into a new, unencrypted archive and reads the compressed payload back to check it. Choose a new filename outside the backup. Extract to an empty folder before using Restore files or Windows migration. The original folder remains in place.
+
+### Smart Backup and exclusions
+
+Full copies are the default. On NTFS, Smart Backup checks the latest indexed folder at the selected destination. It reuses matching paths with identical sizes, timestamps and verified contents through hard links. Unsupported drives or failed links fall back to copying. The free space check conservatively reserves space for a full copy. Report.txt records the reuse count.
+
+**Never edit files inside linked backups.** An in-place edit or disk failure may affect several snapshots. Removing a link leaves other links intact. Keep another independent copy on a separate device.
+
+Rules in Backup options apply across profiles. Separate names or patterns with semicolons, for example `*.tmp;Cache;Logs\*.log`. Matching ignores case and checks file and directory components. A star matches within a component and a question mark matches one character. The folder list shows original sizes. Preview shows the filtered selection.
+
+### Scheduling and tray
+
+Choose sources and destination, review Preview, then save your schedule. Daily and weekly schedules use local 24-hour time and require Savepunkt to stay open. A missed time can run later that day. There is one attempt per scheduled day. A change to the source selection, filters or destination requires saving the schedule again. Review the status after reconnecting an unavailable drive.
+
+At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. With tray mode enabled, minimize to hide Savepunkt and double-click the tray icon to restore it. Closing exits. Portable mode disables sign-in registration and requires re-enabling schedules and startup update checks each session.
+
+### Storage and games
+
+Storage management protects the newest N backup folders across all profiles at the selected destination. Older folders require individual selection and confirmation. Windows handles recycling and may offer permanent deletion. Check paths and verify a good independent copy first. ZIP files are excluded. No automatic deletion runs in the background.
+
+Installed games checks Steam manifests, Epic manifest files, GOG game metadata and XboxGames content folders. Scan another library for custom locations. Select titles and choose Find saves. Title matching and Steam userdata searches are best effort. Review suggested folders before selecting them.
+
+### Updates
+
+Checks are manual or opt-in at startup. Savepunkt requests the latest public release from GitHub and compares its tag with the installed version. Private or inaccessible releases require opening GitHub Releases in your signed-in browser. The app does not collect credentials or install downloads.
 
 ## Changes in 1.0.2
 
@@ -34,7 +70,7 @@ Run the following command in Windows PowerShell from the repository root.
 .\build.ps1
 ```
 
-The script produces Savepunkt-1.0.2.exe in the repository root. Prebuilt downloads are in dist.
+The script produces Savepunkt-1.1.0.exe in the repository root. Prebuilt downloads are in dist.
 The embedded game database is an extract of https://github.com/mtkennerly/ludusavi-manifest. See LICENSE.
 
 The Cracked Games category identifies possible save locations by folder names. It cannot determine licensing status. Only back up files you have the right to copy. Check the file list in Preview. The filename filter excludes common executable and archive types but cannot classify every file. Standard folder selection outside this category does not apply this filter.

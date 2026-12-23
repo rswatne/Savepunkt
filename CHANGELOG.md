@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Added Dashboard and a multi-resolution Windows app icon.
+- Added optional NTFS hard-link reuse, file and folder exclusions, and verified ZIP export.
+- Added SHA-256 rechecks, backup index comparison and user-confirmed retention cleanup.
+- Added daily, weekly and sign-in scheduling, optional tray mode and GitHub release checks.
+- Added local installation discovery for Steam, Epic, GOG and Xbox.
+- Retained the 1.0 backup format and both Nordic Blue themes.
+
 ## 1.0.2
 
 - Softened the light theme background and destination panel. Retained the glass layers.

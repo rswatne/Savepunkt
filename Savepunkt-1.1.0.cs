@@ -11,10 +11,10 @@ using F=System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Savepunkt")]
 [assembly: System.Reflection.AssemblyProduct("Savepunkt")]
 [assembly: System.Reflection.AssemblyDescription("Backup and restore for Windows")]
-[assembly: System.Reflection.AssemblyVersion("1.0.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.2.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.2")]
-class Savepunkt {
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.1.0")]
+partial class Savepunkt {
 static Dictionary<string,string> titles=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
 static string Resource(string key){
  using(var r=new StreamReader(typeof(Savepunkt).Assembly.GetManifestResourceStream(key)))return r.ReadToEnd();
@@ -974,12 +974,7 @@ static void Caption(Window window){
  }
 static void Theme(Window window){
  Palette(window);window.SourceInitialized+=(s,e)=>Caption(window);
- var icon=new System.Windows.Media.DrawingGroup();
- using(var dc=icon.Open()){
- var pen=new System.Windows.Media.Pen(Paint("2063AD"),2.8);
- dc.DrawGeometry(null,pen,System.Windows.Media.Geometry.Parse("M1,9 L16,1 31,9 16,17 Z M1,16 L16,24 31,16 M1,23 L16,31 31,23"));
- }
- window.Icon=new System.Windows.Media.DrawingImage(icon);
+ using(var icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location))window.Icon=System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icon.Handle,Int32Rect.Empty,System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
  var area=SystemParameters.WorkArea;
  if(area.Width>0&&area.Height>0){
  window.MinWidth=Math.Min(area.Width,window.MinWidth);
@@ -1019,6 +1014,7 @@ static void BindDonation(Window dialog){
 }
 static Window SettingsWindow(){
  var d=(Window)XamlReader.Parse(SettingsUI);DialogTheme(d);BindStorage(d);BindDonation(d);
+ ((Button)d.FindName("BackupPreferences")).Click+=(s,e)=>Preferences(d);
  var label=(TextBlock)d.FindName("CurrentFolder");
  Action refresh=()=>label.Text=dest??"No destination selected";
  refresh();
@@ -1046,9 +1042,9 @@ const string SettingsUI=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006
 <Button DockPanel.Dock='Bottom' IsCancel='True' HorizontalAlignment='Right' Margin='0,14,0,0' Background='{DynamicResource tone5F50D4}' Foreground='White' Padding='24,9'>Close</Button>
 <ScrollViewer VerticalScrollBarVisibility='Auto'><StackPanel>
 <Border CornerRadius='16' Padding='16' Margin='0,0,0,12' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
-<DockPanel><Button Name='ChangeStorage' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Turn on</Button><StackPanel>
+<StackPanel><Button Name='BackupPreferences' Padding='14,9' HorizontalAlignment='Left' Margin='0,0,0,14'>Backup options and schedule</Button><DockPanel><Button Name='ChangeStorage' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Turn on</Button><StackPanel>
 <TextBlock FontWeight='SemiBold'>Portable mode</TextBlock><TextBlock Name='StorePath' TextWrapping='Wrap' Margin='0,5,0,4' Foreground='{DynamicResource tone425279}'/>
-<TextBlock TextWrapping='Wrap' FontSize='12'>Keep settings, profiles and history in Data next to Savepunkt. Your backup destination stays separate.</TextBlock></StackPanel></DockPanel></Border>
+<TextBlock TextWrapping='Wrap' FontSize='12'>Keep settings, profiles and history in Data next to Savepunkt. Your backup destination stays separate.</TextBlock></StackPanel></DockPanel></StackPanel></Border>
 
 <Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
 <DockPanel><Button Name='ChangeFolder' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Choose folder</Button><StackPanel>
@@ -1059,7 +1055,7 @@ const string SettingsUI=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006
 <TextBlock Name='DonationHint' TextWrapping='Wrap' Margin='0,5,0,0' Foreground='{DynamicResource tone425279}'>Opens PayPal in your default browser.</TextBlock></StackPanel></DockPanel></Border>
 <Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' Margin='0,12,0,0'>
 <Expander Header='About Savepunkt' Name='AboutSection' Foreground='{DynamicResource tone19243F}' FontWeight='SemiBold'><StackPanel Margin='6,12,0,0'>
-<TextBlock>Savepunkt 1.0.2</TextBlock>
+<TextBlock>Savepunkt 1.1.0</TextBlock>
 <Expander Name='Licenses' Header='Third-party licenses' Foreground='{DynamicResource tone403798}' Margin='0,12,0,0'><StackPanel Margin='0,10,0,0'>
 <TextBlock Foreground='{DynamicResource tone19243F}'>Ludusavi Manifest · MIT</TextBlock>
 <TextBlock FontWeight='Normal' Foreground='{DynamicResource tone425279}' TextWrapping='Wrap' Margin='0,4,0,8'>Local game database excerpt based on PCGamingWiki data.&#10;https://github.com/mtkennerly/ludusavi-manifest</TextBlock>
@@ -1184,7 +1180,7 @@ static string Copy(string target,string[] src,Action<string> status,bool fromUI=
  var root=Path.Combine(target,"Savepunkt-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
  Directory.CreateDirectory(root);
  if(job!=null)job.Root=root;
- var index=new List<string>();int ok=0,i=0;
+ var baseline=new Baseline(target);var index=new List<string>();int ok=0,i=0;
  foreach(var f in files){
  if(job!=null){job.Index=i+1;job.Current=f;if(job.Cancel)break;}
  if(i++%25==0)status("Copying and verifying  ·  "+i+" / "+files.Length);
@@ -1192,7 +1188,7 @@ static string Copy(string target,string[] src,Action<string> status,bool fromUI=
  if(LinkedParent(Path.GetDirectoryName(f))||Link(f))throw new Exception("Skipped link");
  var to=Path.Combine(root,f.Substring(0,1),f.Substring(3));
  if(job!=null){job.Check();if(new FileInfo(f).Length!=plan.Lengths[f])throw new IOException("File size changed after preview");}
- var hash=Verified(f,to,null,job);
+ var hash=baseline.Reuse(f,to,to.Substring(root.Length+1),job)??Verified(f,to,null,job);
  if(job!=null)job.VerifiedBytes+=plan.Lengths[f];
  index.Add(hash+"\t"+to.Substring(root.Length+1));ok++;
  }catch(OperationCanceledException){break;}catch(Exception e){log.Add(f+"  "+e.Message);}
@@ -1201,7 +1197,7 @@ static string Copy(string target,string[] src,Action<string> status,bool fromUI=
  File.WriteAllLines(Path.Combine(root,"Folders.tsv"),Folders().Select(x=>x.Key+"\t"+x.Value));
  File.WriteAllLines(Path.Combine(root,"Applications.txt"),Inventory(),System.Text.Encoding.UTF8);
  string report=(job!=null&&job.Cancel?"Canceled · ":"")+ok+" of "+files.Length+" files verified. Errors or skipped items: "+log.Count;
- File.WriteAllLines(Path.Combine(root,"Report.txt"),new[]{report,"Selected folders:"}.Concat(src).Concat(new[]{"Errors or skipped items:"}).Concat(log));
+ File.WriteAllLines(Path.Combine(root,"Report.txt"),new[]{report,"Reused via hard links: "+baseline.Reused,"Selected folders:"}.Concat(src).Concat(new[]{"Errors or skipped items:"}).Concat(log));
  return report+"\n"+root;
 }
 static void Add(string p,bool selected){
@@ -1374,6 +1370,7 @@ static void BindStorage(Window d){
  string detail=portable?"Keep your portable files in Data and use this PC's local settings next time.":existing?"Use the existing portable settings in Data. They will not be overwritten.":"Copy your current selection, theme, saved profiles and history to Data beside the app. This includes private folder names and paths. The original files stay on this PC.";
  if(MessageBox.Show(d,detail+"\n\n"+(portable?localStore:portableStore)+"\n\nSavepunkt will close. Open it again to use the new mode.","Portable mode",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
  SaveProfile(activeName,"session.json");
+ if(!portable&&prefs.Frequency=="At sign-in")throw new Exception("Turn off the sign-in schedule before switching to portable mode.");
  if(portable)DisablePortable();else EnablePortable(!existing);
  changingStore=true;d.DialogResult=true;
  }catch(Exception ex){MessageBox.Show(d,"Could not change storage. Make sure the app folder is writable.\n"+ex.Message,"Portable mode");}
@@ -1496,7 +1493,7 @@ static void Overview(bool history){
  Note(b,x[0]+"    ·    "+x[2],true);Note(b,x[1]+"\n"+x[3]);
  var report=Path.Combine(x[3],"Report.txt");if(!File.Exists(report))report=Path.Combine(x[3],"Rapport.txt");
  if(File.Exists(report))Act(b,"View report",()=>{StackPanel content,footer;var reportWindow=Sheet("Backup report",out content,out footer);reportWindow.Owner=d;Note(content,File.ReadAllText(report));Act(footer,"Close",reportWindow.Close);reportWindow.ShowDialog();});
- else Note(b,"Report unavailable.");
+ else Note(b,"Report unavailable.");if(File.Exists(Path.Combine(x[3],"Savepunkt.tsv")))Act(b,"Verify, compare or export",()=>ToolsFor(d,x[3]));
  }
  Act(a,"Close",d.Close);d.ShowDialog();
 }
@@ -1546,13 +1543,13 @@ class Plan{
  public string Apps;
 }
 static Plan Prepare(string[] src){
- var plan=new Plan{Roots=src};
+ var plan=new Plan{Roots=src};var omit=Patterns(prefs.Exclude);
  if(src.Any(x=>filters.Keys.Any(y=>Under(y,x)&&!string.Equals(x,y,StringComparison.OrdinalIgnoreCase))))throw new Exception("A folder contains a filtered selection. Deselect its parent or load another profile.");
  foreach(var p in src){
  long size=0;
  if(!Directory.Exists(p)||LinkedParent(p)){plan.Errors.Add("Unavailable or linked folder · "+p);continue;}
  if(projectRoots.Contains(p))filters[p]=Projects(p,plan.Errors);if(specialRoots.Contains(p))filters[p]=AlternativeFiles(p,plan.Errors);
- foreach(var file in Sources(p,plan.Errors))try{
+ foreach(var file in Sources(p,plan.Errors))try{if(omit.Any(rule=>rule.IsMatch(file)))continue;
  if(LinkedParent(Path.GetDirectoryName(file))||Link(file))throw new Exception("Link");
  long n=new FileInfo(file).Length;size+=n;
  if(!plan.Lengths.ContainsKey(file)){plan.Lengths[file]=n;plan.Total+=n;}
@@ -1604,7 +1601,7 @@ static bool PreviewDialog(Plan plan){
  warning.Foreground=(night?System.Windows.Media.Brushes.LightSalmon:System.Windows.Media.Brushes.DarkRed);
  var choose=Act(b,"Choose destination",()=>{});
  Note(b,"Running apps · estimated",true);Note(b,plan.Apps);
- Note(b,"The backup is unencrypted and includes Applications.txt. Files are verified with SHA-256.");
+ if(prefs.Smart)Note(b,"Smart Backup · unchanged files may share storage with an older backup.");if(!string.IsNullOrWhiteSpace(prefs.Exclude))Note(b,"Exclusions · "+prefs.Exclude);Note(b,"The backup is unencrypted and includes Applications.txt. Files are verified with SHA-256.");
  if(plan.Errors.Count>0){
  var alert=Note(b,plan.Errors.Count+" skipped",true);alert.Foreground=(night?System.Windows.Media.Brushes.LightSalmon:System.Windows.Media.Brushes.DarkRed);
  Note(b,string.Join("\n",plan.Errors.Take(5)));
@@ -1760,7 +1757,7 @@ static void Setup(){
  Get<Button>("Special").Click+=(s,e)=>SpecialSaves();
  Get<Button>("Profiles").Click+=(s,e)=>Profiles();
  Get<Button>("Personal").Click+=(s,e)=>Personal();
- Get<Button>("Overview").Click+=(s,e)=>Overview(false);
+ Get<Button>("Overview").Click+=(s,e)=>Dashboard();
  Get<Button>("History").Click+=(s,e)=>Overview(true);
  Get<TextBox>("Filter").TextChanged+=(s,e)=>Count();
  Get<Button>("Preview").Click+=(s,e)=>Preview();
@@ -1822,7 +1819,7 @@ static async void Run(string[] src){
  System.Globalization.CultureInfo.DefaultThreadCurrentCulture=english;
  System.Globalization.CultureInfo.DefaultThreadCurrentUICulture=english;
  try{StartStorage();}catch(Exception ex){MessageBox.Show(ex.Message,"Savepunkt");return;}
- night=args.Length==0?ReadTheme():args[0]=="dark";w=(Window)XamlReader.Parse(FileText);if(portable)w.Title+="  ·  Portable";Theme(w);InitTheme();Setup();
+ night=args.Length==0||args[0]=="--scheduled"?ReadTheme():args[0]=="dark";w=(Window)XamlReader.Parse(FileText);if(portable)w.Title+="  ·  Portable";Theme(w);InitTheme();Setup();
 #if DEMO
  Demo();new Detector().DemoView();return;
 #endif
@@ -1864,7 +1861,7 @@ if(args.Length==1&&args[0]=="test"){
  if(!Restore(backup,target,map,"").Contains("1 existing")||File.ReadAllText(Path.Combine(target,key))!="new")throw new Exception("collision");
  File.WriteAllText(Path.Combine(backup,key),"bad");
  if(!Restore(backup,target+"2",map,Path.GetDirectoryName(key)+"\\").Contains("1 errors")||File.Exists(target+@"2\slot.sav"))throw new Exception("hash");
- TestReinstall(p);TestPrograms(p);TreeTest(p);
+ FeatureTests(p);TestReinstall(p);TestPrograms(p);TreeTest(p);
  var signal=new System.Threading.ManualResetEvent(false);
  using(var fs=Observe(d,f=>signal.Set())){
  File.WriteAllText(d+@"\new.sav","new");if(!signal.WaitOne(4000))throw new Exception("monitor");
@@ -1897,10 +1894,10 @@ if(args.Length==1&&args[0]=="test"){
  Get<Button>("Start").Click+=(s,e)=>Preview();
  if(!testing&&File.Exists(Path.Combine(store,"session.json")))try{ApplyProfile(Path.Combine(store,"session.json"));}catch(Exception ex){Say("Could not load your last selection. "+ex.Message);}
  w.Closing+=(s,e)=>{e.Cancel=!Get<Grid>("Main").IsEnabled;if(!e.Cancel&&!testing&&!changingStore)Remember();};
- if(args.Length==1&&args[0]=="test"){w.Measure(new Size(960,760));w.Arrange(new Rect(0,0,960,760));var first=Items().First();first.ApplyTemplate();var exp=(Button)first.Template.FindName("Expand",first);exp.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,exp));if(((StackPanel)first.Template.FindName("Files",first)).Visibility!=Visibility.Visible)throw new Exception("Details");TestFrame();TestNew();ThemeTest();TestSizes();DetectorTest();StorageTest();Console.WriteLine("Tests OK");return;} w.ShowDialog();
+ if(args.Length==1&&args[0]=="test"){w.Measure(new Size(960,760));w.Arrange(new Rect(0,0,960,760));var first=Items().First();first.ApplyTemplate();var exp=(Button)first.Template.FindName("Expand",first);exp.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,exp));if(((StackPanel)first.Template.FindName("Files",first)).Visibility!=Visibility.Visible)throw new Exception("Details");TestFrame();TestNew();ThemeTest();TestSizes();DetectorTest();StorageTest();ScheduleTest();Console.WriteLine("Tests OK");return;} Desktop(args);w.Closed+=(s,e)=>w.Dispatcher.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority.Background);w.Show();System.Windows.Threading.Dispatcher.Run();
 }
 const string FileText=@"
-<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.0.2' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
+<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.1.0' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
 <Window.Resources><Style x:Key='SmallCheck' TargetType='CheckBox'>
 <Setter Property='Cursor' Value='Hand'/>
 <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='CheckBox'>
@@ -1975,7 +1972,7 @@ const string FileText=@"
 <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
 <StackPanel>
 <Border CornerRadius='20' BorderThickness='1' BorderBrush='{DynamicResource toneEFFFFFFF}' Background='{DynamicResource tone9EFFFFFF}' Padding='14,13'><DockPanel><TextBlock Width='32' Foreground='{DynamicResource tone503BC3}' FontFamily='Segoe MDL2 Assets' FontSize='17' VerticalAlignment='Center' Text='&#xE74E;'/><TextBlock Foreground='{DynamicResource tone372986}' FontWeight='SemiBold'>Backup</TextBlock></DockPanel></Border>
-<Button Style='{StaticResource Nav}' Name='Overview' Tag='&#xE80F;'>Overview</Button>
+<Button Style='{StaticResource Nav}' Name='Overview' Tag='&#xE80F;'>Dashboard</Button>
 <Button Style='{StaticResource Nav}' Name='Profiles' Tag='&#xE734;'>My profiles</Button>
 <Button Style='{StaticResource Nav}' Name='History' Tag='&#xE81C;'>History</Button>
 <TextBlock Style='{StaticResource Section}'>FIND AND ADD</TextBlock>
