@@ -1,4 +1,4 @@
-# Savepunkt 1.3.3
+# Savepunkt 1.3.4
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -66,7 +66,7 @@ Rules in Backup options apply across profiles. Separate names or patterns with s
 
 Choose sources and destination, review Preview, then save your schedule. Daily and weekly schedules use local 24-hour time and require Savepunkt to stay open. A missed time can run later that day. There is one attempt per scheduled day. A change to the source selection, filters or destination requires saving the schedule again. Review the status after reconnecting an unavailable drive.
 
-At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. With tray mode enabled, minimize to hide Savepunkt and double-click the tray icon to restore it. Closing exits. Portable mode disables sign-in registration and requires re-enabling schedules and startup update checks each session.
+At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. With tray mode enabled, minimize to hide Savepunkt and double-click the tray icon to restore it. Closing exits. Portable mode disables sign-in registration and requires re-enabling schedules each session.
 
 ### Storage and games
 
@@ -76,7 +76,9 @@ Installed games checks Steam manifests, Epic manifest files, GOG game metadata a
 
 ### Updates
 
-Checks are manual or opt-in at startup. Savepunkt requests the latest public release from GitHub and compares its tag with the installed version. Private or inaccessible releases require opening GitHub Releases in your signed-in browser. The app does not collect credentials or install downloads.
+Open **Settings → Updates** or **Dashboard → Check for updates** for a manual check. Savepunkt checks the latest public GitHub release once at startup by default. An existing preference is preserved, including in portable mode. If you previously disabled startup checks, turn them on in Settings.
+
+When a newer stable version exists, **View release** opens the GitHub release page and **Later** dismisses the notice until the next launch. Startup checks are silent when offline or already up to date. Savepunkt never downloads or installs updates automatically.
 
 ## Changes in 1.0.2
 

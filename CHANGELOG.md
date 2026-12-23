@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.4
+
+- Added a startup notice for newer stable GitHub releases with View release and Later actions.
+- Added manual update checks and a persistent startup preference to Settings. Dashboard checks remain available.
+
 ## 1.3.3
 
 - Detect the default GTA VI VODKA save folder as one source in Cracked Games and both automatic scans. Skip old launcher backup folders.

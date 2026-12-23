@@ -35,6 +35,7 @@ static void RenderDialog(Window d,string label,int width,int height){
 }
 static void Demo(){
  LibraryDemo();
+ if(Environment.GetCommandLineArgs().Contains("--update-preview"))ShowUpdate(new Version("1.3.5"));
  var rows=Get<StackPanel>("Rows");rows.Children.Clear();dirs.Clear();
  string root=@"C:\Users\Demo\Saved Games";
  Add(root,false);Add(@"C:\Users\Demo\Documents\My Games",false);Add(@"C:\Users\Demo\AppData\Roaming\BambuStudio\user",false);

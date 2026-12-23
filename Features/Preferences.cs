@@ -43,10 +43,10 @@ partial class Savepunkt
             hint.Text = f == "At sign-in" ? "Starts this EXE at Windows sign-in and backs up without preview. Keep the EXE in place." : f == "Off" ? "No unattended backups." : "Local time (HH:mm). Leave Savepunkt running, including in the tray. Missed times run later the same day.";
         };
         frequency.SelectionChanged += (s, e) => refresh(); refresh();
-        if (portable) Note(b, "Portable schedules and update checks must be enabled again after restarting."); Note(b, "Desktop", true);
+        if (portable) Note(b, "Portable schedules must be enabled again after restarting."); Note(b, "Desktop", true);
         var minimize = Field(b, "Minimize to the system tray", prefs.Tray);
         var updates = Field(b, "Check GitHub for new releases on startup", prefs.Updates);
-        Note(b, "Uses the public GitHub API. Private releases require a signed-in browser. No automatic installation.");
+        Note(b, "Checks GitHub for new versions. Updates are never installed automatically.");
         Act(a, "Cancel", d.Close);
         Act(a, "Save options", () =>
         {

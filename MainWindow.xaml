@@ -57,4 +57,14 @@
 <Border DockPanel.Dock='Top' Padding='18,9' Background='{DynamicResource tone60DCE3FA}'><DockPanel><Button DockPanel.Dock='Right' Name='RefreshSizes' ToolTip='Recalculate folder sizes' Background='Transparent' Margin='0,0,78,0' Padding='5,1' Foreground='{DynamicResource tone4C5979}' FontSize='12'>SIZE  ↻</Button><TextBlock Name='Count' Foreground='{DynamicResource tone3E4A69}' FontSize='12' FontWeight='SemiBold'/></DockPanel></Border>
 <Grid Margin='0,0,0,6'><StackPanel Name='EmptyWrap' VerticalAlignment='Center' HorizontalAlignment='Center'><TextBlock Name='Empty' Foreground='{DynamicResource tone475674}' HorizontalAlignment='Center' TextWrapping='Wrap' Margin='12' TextAlignment='Center'>Choose Find games, Applications or Add folder to get started.</TextBlock></StackPanel><ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'><StackPanel Name='Rows'/></ScrollViewer></Grid></DockPanel></Border>
 <StackPanel Grid.Row='4'><ProgressBar Name='Busy' Height='3' Margin='4,12,4,0' Foreground='{DynamicResource tone6248DA}' Background='{DynamicResource tone405D70A2}' BorderThickness='0'/><DockPanel Margin='4,10,4,0'><TextBlock DockPanel.Dock='Right' Foreground='{DynamicResource tone00645F}' Margin='16,0,0,0' FontSize='12'>SHA-256</TextBlock><TextBlock Name='Status' TextWrapping='Wrap' Foreground='{DynamicResource tone415073}' FontSize='13'>Click Show to select games and subfolders. A dash means partially selected.</TextBlock></DockPanel></StackPanel>
-</Grid></Border></Grid></Window>
+</Grid></Border>
+<Border Name='UpdateNotice' Grid.ColumnSpan='2' Visibility='Collapsed' HorizontalAlignment='Right' VerticalAlignment='Bottom' Width='355' Margin='26,26,32,56' Padding='19' CornerRadius='20' Background='{DynamicResource toneF4F7FF}' BorderThickness='1' BorderBrush='{DynamicResource toneB5FFFFFF}'>
+<Border.Effect><DropShadowEffect BlurRadius='22' Opacity='0.22' ShadowDepth='4'/></Border.Effect>
+<StackPanel>
+<TextBlock Foreground='{DynamicResource tone503BC3}' FontWeight='SemiBold' FontSize='18'>Update available</TextBlock>
+<TextBlock Name='UpdateMessage' TextWrapping='Wrap' Margin='0,8,0,14'/>
+<StackPanel Orientation='Horizontal' HorizontalAlignment='Right'>
+<Button Name='DismissUpdate'>Later</Button>
+<Button Name='ViewRelease' Background='{DynamicResource tone5F50D4}' Foreground='White' Margin='0'>View release</Button>
+</StackPanel></StackPanel></Border>
+</Grid></Window>

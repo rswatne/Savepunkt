@@ -39,7 +39,17 @@ partial class Savepunkt
     static Window SettingsWindow()
     {
         var d = (Window)ReadWindow("Settings"); DialogTheme(d); BindStorage(d); BindDonation(d);
-        ((Button)d.FindName("BackupPreferences")).Click += (s, e) => Preferences(d);
+        var panel = (StackPanel)d.FindName("UpdatesPanel");
+        var automatic = Field(panel, "Check for updates when Savepunkt opens", prefs.Updates);
+        automatic.Click += (s, e) =>
+        {
+            bool previous = prefs.Updates;
+            prefs.Updates = automatic.IsChecked == true;
+            try { SaveOptions(); }
+            catch (Exception ex) { automatic.IsChecked = prefs.Updates = previous; MessageBox.Show(d, ex.Message, "Savepunkt"); }
+        };
+        BindUpdates(d, panel);
+        ((Button)d.FindName("BackupPreferences")).Click += (s, e) => { Preferences(d); automatic.IsChecked = prefs.Updates; };
         var label = (TextBlock)d.FindName("CurrentFolder");
         Action refresh = () => label.Text = dest ?? "No destination selected";
         refresh();

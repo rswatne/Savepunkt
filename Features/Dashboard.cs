@@ -37,10 +37,7 @@ partial class Savepunkt
         Note(b, (prefs.Smart ? "Smart Backup" : "Full copies") + "   ·   " + Patterns(prefs.Exclude).Length + " exclusion rules");
         Act(b, "Backup options", () => { var old = prefs; Preferences(d); if (old != prefs) { d.Close(); w.Dispatcher.BeginInvoke(new Action(Dashboard)); } });
         Note(b, "Savepunkt " + AppVersion, true);
-        var status = Note(b, UpdateStatus); var actions = new WrapPanel(); b.Children.Add(actions);
-        var check = Act(actions, "Check for updates", () => { });
-        check.Click += async (s, e) => { check.IsEnabled = false; status.Text = "Checking…"; await CheckRelease(); status.Text = UpdateStatus; check.IsEnabled = true; };
-        Act(actions, "GitHub Releases", () => System.Diagnostics.Process.Start(ReleasePage));
+        BindUpdates(d, b);
         Act(a, "Close", d.Close); return d;
     }
 }
