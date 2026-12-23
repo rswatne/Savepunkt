@@ -25,6 +25,13 @@ static void RunBackupTests(){
  var chooser=FindGamesWindow(new[]{p},new[]{p});
  chooser.Measure(new Size(720,625));chooser.Arrange(new Rect(0,0,720,625));
  Require(((StackPanel)chooser.FindName("Body")).Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Sum(x=>x.Children.Count)==6,"Six scan choices");
+ var vodkaRoots=WithVodka(new string[0],p);
+ var vodka=vodkaRoots.Single();
+ var slot=Directory.CreateDirectory(vodka+@"\123\title\SARC0001~demo\v1").FullName;
+ File.WriteAllText(slot+@"\0","save"); File.WriteAllText(slot+@"\blobs","meta");
+ Directory.CreateDirectory(vodka+@"-backup-v1-test\saves");
+ Require(Label(vodka)==VodkaLabel&&SaveLocation(vodka)&&ScanMatches(vodkaRoots,new List<string>(),true).Single()==vodka,"VODKA quick scan");
+ Require(ScanMatches(new[]{Path.GetDirectoryName(vodka)},new List<string>(),true).Single()==vodka&&AlternativeFiles(vodka,new List<string>()).Length==2,"VODKA deep scan excludes archives and keeps extensionless files");
  var loc=Locations(p+@"\a",p+@"\b",p+@"\c",p+@"\steam");
  foreach(var l in loc)File.WriteAllText(Directory.CreateDirectory(l+@"\123\456\remote").FullName+@"\slot","data");
  var extra=Directory.CreateDirectory(p+@"\other\3DMGAME").FullName;

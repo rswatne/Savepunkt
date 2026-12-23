@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3
+
+- Detect the default GTA VI VODKA save folder as one source in Cracked Games and both automatic scans. Skip old launcher backup folders.
+
 ## 1.3.2
 
 - Restored the Cracked Games sidebar shortcut while keeping it in Find games.

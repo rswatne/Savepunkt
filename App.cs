@@ -43,6 +43,7 @@ partial class Savepunkt
         Get<Button>("Settings").Click += (s, e) => { var d = SettingsWindow(); d.Owner = w; d.ShowDialog(); if (changingStore) w.Close(); };
         var fast = Locations(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), roots[5], Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) + @"\Steam\userdata");
         roots[2] = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        fast = WithVodka(fast, roots[2]);
         roots = fast.Concat(roots).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         Add(home + @"\Saved Games", false); Add(docs + @"\My Games", false);
         Get<Button>("Special").Click += (s, e) => SpecialSaves();

@@ -49,6 +49,20 @@ partial class Savepunkt
         known[steam] = "Steam";
         return known.Keys.ToArray();
     }
+    const string VodkaLabel = "GTA VI · VODKA";
+    static string[] WithVodka(string[] roots, string roaming)
+    {
+        var saves = Path.Combine(roaming, @"app.skuza.vodka\data\7952987A\saves");
+        known[saves] = VodkaLabel;
+        return roots.Concat(new[] { saves }).Distinct(CI).ToArray();
+    }
+    static bool VodkaArchive(string path)
+    {
+        if (!Path.GetFileName(path).StartsWith("saves-backup-", StringComparison.OrdinalIgnoreCase)) return false;
+        string label;
+        var parent = Path.GetDirectoryName(path);
+        return parent != null && known.TryGetValue(Path.Combine(parent, "saves"), out label) && label == VodkaLabel;
+    }
     static bool Number(string n) { return n.Length > 0 && n.All(char.IsDigit); }
     static HashSet<string> markers = new HashSet<string>(new[] { "saves", "savegames", "saved games", "savedata", "savegame", "save", "save data", "3DMGAME", "win64_save", "GSE Saves", "Goldberg SteamEmu Saves" }, StringComparer.OrdinalIgnoreCase);
     static HashSet<string> extensions = new HashSet<string>(new[] { ".sav", ".save", ".rpgsave", ".ess", ".sl2", ".lsv", ".fos", ".sgm" }, StringComparer.OrdinalIgnoreCase);
@@ -56,10 +70,16 @@ partial class Savepunkt
     {
         try
         {
+            if (VodkaArchive(p)) return;
             if (Link(p)) { errors.Add(p); return; }
             string label;
             if (known.TryGetValue(p, out label))
             {
+                if (label == VodkaLabel)
+                {
+                    if (!LinkedParent(p)) hits.Add(p);
+                    return;
+                }
                 if (label != "Steam")
                 {
                     hits.Add(p);
@@ -115,8 +135,8 @@ partial class Savepunkt
             try
             {
                 if (!Directory.Exists(root) || LinkedParent(root)) continue;
-                var folders = Directory.GetDirectories(root).Where(x => !Link(x) && !new[] { "settings", "cache", "logs", "steam_settings" }.Contains(Path.GetFileName(x).ToLowerInvariant())).OrderBy(Label).ToArray();
-                Note(body, known[root], true);
+                var folders = known[root] == VodkaLabel ? new[] { root } : Directory.GetDirectories(root).Where(x => !Link(x) && !new[] { "settings", "cache", "logs", "steam_settings" }.Contains(Path.GetFileName(x).ToLowerInvariant())).OrderBy(Label).ToArray();
+                if (known[root] != VodkaLabel) Note(body, known[root], true);
                 if (folders.Length == 0) folders = new[] { root };
                 foreach (var folder in folders)
                 {

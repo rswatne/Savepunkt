@@ -1,4 +1,4 @@
-# Savepunkt 1.3.2
+# Savepunkt 1.3.3
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -9,6 +9,10 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 ![Savepunkt with example folders](docs/Savepunkt-1.3.2-light.png)
 
 ![Nordic Blue in dark mode](docs/Savepunkt-1.3.2-dark.png)
+
+## GTA VI · VODKA
+
+Choose **Cracked Games → GTA VI · VODKA** or use Quick scan or Deep scan. Savepunkt checks the default folder `%APPDATA%\app.skuza.vodka\data\7952987A\saves` as a single source, including nested profiles and extensionless files. Sibling saves-backup folders are skipped. For a custom location, add the exact save folder manually. Close the game before copying and use a short destination path.
 
 ## Find games
 
