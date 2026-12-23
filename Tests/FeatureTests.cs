@@ -40,6 +40,7 @@ partial class Savepunkt {
    Require(NewerRelease("{\"tag_name\":\"v9.0.0\"}")!=null && NewerRelease("{\"tag_name\":\"v1.0.0\"}")==null && NewerRelease("{\"tag_name\":\"v"+AppVersion+"\"}")==null,"Version comparison");
    Require(NewerRelease("{\"tag_name\":\"v9.0.0\",\"prerelease\":true}")==null && NewerRelease("{\"draft\":true}")==null,"Skip test releases");
    Require(new Options().Updates && !Json().Deserialize<Options>("{\"Updates\":false}").Updates,"Update preferences");
+   TestUpdater(path);
    ShowUpdate(null);
    var notice=Get<System.Windows.Controls.Border>("UpdateNotice");
    Require(notice.Visibility==Visibility.Collapsed,"No unnecessary notice");

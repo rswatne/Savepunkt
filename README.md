@@ -1,4 +1,4 @@
-# Savepunkt 1.3.4
+# Savepunkt 1.3.5
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -78,7 +78,9 @@ Installed games checks Steam manifests, Epic manifest files, GOG game metadata a
 
 Open **Settings → Updates** or **Dashboard → Check for updates** for a manual check. Savepunkt checks the latest public GitHub release once at startup by default. An existing preference is preserved, including in portable mode. If you previously disabled startup checks, turn them on in Settings.
 
-When a newer stable version exists, **View release** opens the GitHub release page and **Later** dismisses the notice until the next launch. Startup checks are silent when offline or already up to date. Savepunkt never downloads or installs updates automatically.
+Choose **Update now** to download a newer stable release and restart Savepunkt, or **Remind me later** to dismiss the notice until the next launch. Settings and Dashboard also offer **View release**. Startup checks are silent when offline or already up to date.
+
+Savepunkt checks the downloaded file against SHA256SUMS.txt from the same GitHub release and checks its Windows version before launch. This detects corruption and relies on the release publisher for authenticity. Installed copies use Setup. Portable and standalone copies need a writable app folder and replace only the executable, preserving its filename and keeping the old version as a .previous file. You can remove that file after a successful restart. Close other instances before updating. Users of 1.3.4 or earlier must download 1.3.5 manually once.
 
 ## Changes in 1.0.2
 

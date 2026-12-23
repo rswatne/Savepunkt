@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.5
+
+- Choose Update now from the startup notice, Settings or Dashboard to download, verify and install the next stable release.
+- Check SHA-256 and the Windows file version before launch. Restart automatically after updating.
+- Keep portable data and standalone settings in place, with a fallback copy of the previous executable.
+- Choose Remind me later to defer until the next launch.
+
+Users on 1.3.4 or earlier need to download this release manually once.
+
 ## 1.3.4
 
 - Fixed mouse wheel scrolling over expanded files in Backup Sources.

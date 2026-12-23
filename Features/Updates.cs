@@ -47,6 +47,7 @@ partial class Savepunkt
         }
         catch
         {
+            availableRelease = null;
             UpdateStatus = "Could not check GitHub. Try again later.";
             return null;
         }
@@ -74,6 +75,8 @@ partial class Savepunkt
         var row = new WrapPanel(); panel.Children.Add(row);
         var check = Act(row, "Check for updates", () => { });
         var link = Act(row, availableRelease == null ? "GitHub Releases" : "View release", () => OpenRelease(availableRelease));
+        var install = Act(row, "Update now", () => InstallUpdate(owner, availableRelease), true);
+        install.Visibility = availableRelease == null ? Visibility.Collapsed : Visibility.Visible;
         check.Click += async (s, e) =>
         {
             check.IsEnabled = false;
@@ -81,6 +84,7 @@ partial class Savepunkt
             await CheckRelease();
             if (!owner.IsLoaded) return;
             status.Text = UpdateStatus;
+            install.Visibility = availableRelease == null ? Visibility.Collapsed : Visibility.Visible;
             link.Content = availableRelease == null ? "GitHub Releases" : "View release";
             check.IsEnabled = true;
         };
@@ -88,6 +92,7 @@ partial class Savepunkt
         {
             if (pendingCheck != null) await CheckRelease();
             status.Text = UpdateStatus;
+            install.Visibility = availableRelease == null ? Visibility.Collapsed : Visibility.Visible;
             link.Content = availableRelease == null ? "GitHub Releases" : "View release";
         };
     }

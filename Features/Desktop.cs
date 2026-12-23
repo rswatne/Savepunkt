@@ -28,7 +28,7 @@ partial class Savepunkt
         var gameTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         gameTimer.Tick += (s, e) => WatchGames(); gameTimer.Start();
         Get<Button>("DismissUpdate").Click += (s, e) => Get<Border>("UpdateNotice").Visibility = Visibility.Collapsed;
-        Get<Button>("ViewRelease").Click += (s, e) => OpenRelease((Version)Get<Button>("ViewRelease").Tag);
+        Get<Button>("ViewRelease").Click += (s, e) => InstallUpdate(w, (Version)Get<Button>("ViewRelease").Tag);
         bool started = false;
         w.ContentRendered += async (s, e) =>
         {

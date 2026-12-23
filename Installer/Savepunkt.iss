@@ -35,7 +35,12 @@ Name: "{userprograms}\Savepunkt"; Filename: "{app}\Savepunkt.exe"
 Name: "{userdesktop}\Savepunkt"; Filename: "{app}\Savepunkt.exe"; Tasks: desktopicon
 [Run]
 Filename: "{app}\Savepunkt.exe"; Description: "Launch Savepunkt"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Savepunkt.exe"; Flags: nowait skipifnotsilent; Check: IsAppUpdate
 [Code]
+function IsAppUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:SAVEUPDATE|0}') = '1';
+end;
 function InitializeSetup(): Boolean;
 var Release: Cardinal;
 begin
