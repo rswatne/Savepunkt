@@ -1,2 +1,2 @@
-210b5f2b9bdf94d0b16a0758c22990da5c3eaaea10e6cf2ecc6dad8d57d337b0  Savepunkt-1.0.2-portable.zip
-1a418050faa99ae0aa341cdfce841f669aacade21d837f3188848b65f55c429a  Savepunkt-1.0.2.exe
+7bbbea8b0e3b7f3e6ec670ce3bea6926e95f87dd4ad3968f91a91eee4bb6d09d  Savepunkt-1.0.2-portable.zip
+445235edffe895153a95f4136fdfa246c4a6b1180abf1407e00f5259b66e51fa  Savepunkt-1.0.2.exe

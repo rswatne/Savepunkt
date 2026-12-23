@@ -8,9 +8,11 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 ![Savepunkt with example folders](docs/Savepunkt-1.0.2-light.png)
 
+![Nordic Blue in dark mode](docs/Savepunkt-1.0.2-dark.png)
+
 ## Changes in 1.0.2
 
-Light mode uses softer blue and lavender gradients. Dark mode and the backup format are unchanged. See the [changelog](CHANGELOG.md).
+Light mode uses softer blue and lavender gradients. Nordic Blue accents adapt to both light and dark mode. The backup format is unchanged. See the [changelog](CHANGELOG.md).
 
 ## Changes in 1.0.1
 

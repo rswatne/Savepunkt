@@ -825,18 +825,19 @@ static bool ReadTheme(){
  try{return File.ReadAllText(Path.Combine(store,themeFile)).Trim()=="dark";}catch{return false;}
 }
 static readonly Dictionary<string,string> tones=new Dictionary<string,string>{
+{"387DC3","3079C0"},{"2063AD","2068B5"},{"174B8D","185395"},
 {"DCE7FC","181B2E"},
 {"C9DBF2","202747"},
-{"D5D9EE","2D2544"},
+{"D5D9EE","1F304A"},
 {"CADFEE","143143"},
 {"70B4DBE1","68104C55"},
-{"77BFC5EC","794B3278"},
+{"77BFC5EC","79305483"},
 {"94B5DAF1","88213E62"},
-{"64C9C7E8","5A502A59"},
+{"64C9C7E8","5A244B72"},
 {"00B4DBE1","00104C55"},
-{"00BFC5EC","004B3278"},
+{"00BFC5EC","00305483"},
 {"00B5DAF1","00213E62"},
-{"00C9C7E8","00502A59"},
+{"00C9C7E8","00244B72"},
 {"00DCE7FC","00181B2E"},
 {"277177B0","88040712"},
 {"65FFFFFF","A00F1321"},
@@ -844,20 +845,20 @@ static readonly Dictionary<string,string> tones=new Dictionary<string,string>{
 {"BDFFFFFF","DE252940"},
 {"A6FFFFFF","C21A1D2E"},
 {"A8FFFFFF","BC414763"},
-{"9EFFFFFF","B558488B"},
+{"9EFFFFFF","B5356094"},
 {"AAFFFFFF","C0252940"},
 {"B3FFFFFF","DB15182A"},
 {"CFFFFFFF","EF161A28"},
-{"DDFFFFFF","B441365E"},
+{"DDFFFFFF","B4314769"},
 {"94EAF2FC","A021485E"},
-{"BEFFFFFF","A9525083"},
+{"BEFFFFFF","A9446085"},
 {"F0FFFFFF","506974A4"},
 {"EFFFFFFF","40576288"},
 {"CDFFFFFF","4963739B"},
 {"B5FFFFFF","455C6388"},
 {"70FFFFFF","54313754"},
 {"87FFFFFF","803E4668"},
-{"C2FFFFFF","90524A75"},
+{"C2FFFFFF","903E638B"},
 {"60DCE3FA","9C343753"},
 {"739F9EFF","694F478A"},
 {"70D3DFFF","803F496C"},
@@ -865,7 +866,7 @@ static readonly Dictionary<string,string> tones=new Dictionary<string,string>{
 {"405D70A2","80546388"},
 {"457583AE","7559617C"},
 {"B5E0E4FF","A742406B"},
-{"94B9CFFF","A74A4568"},
+{"94B9CFFF","A7375379"},
 {"C9C6B8FF","C0504274"},
 {"E3E6FE","343B58"},
 {"F4F7FF","20243A"},
@@ -921,7 +922,13 @@ static readonly Dictionary<string,string> tones=new Dictionary<string,string>{
 };
 static System.Windows.Media.SolidColorBrush Paint(string hex){
  string value;
- if(night&&tones.TryGetValue(hex,out value))hex=value;
+ // Nordic Blue accents. Keep dark surfaces separate from foreground and action colors.
+ if(new[]{"372986","403798","423793","4536A1","514296","5141AC","523CA0","574BA5"}.Contains(hex))hex=night?"B9DBFF":"184C83";
+ else if(new[]{"503BC3","5843C5","5943BA","6248DA","6146C4"}.Contains(hex))hex=night?"85C2FF":"2063AD";
+ else if(hex=="5F50D4")hex=night?"286FBA":"2063AD";
+ else if(hex=="C9C6B8FF"||hex=="CBBEFF")hex=night?"324F76":"C1DAF6";
+ else if(hex=="B5E0E4FF"||hex=="E3DCFF"||hex=="D8D3FF")hex=night?"304568":"E0EFFF";
+ else if(night&&tones.TryGetValue(hex,out value))hex=value;
  var brush=(System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString("#"+hex);
  brush.Freeze();return brush;
 }
@@ -946,6 +953,7 @@ static void ThemeTest(){
  toggle.IsChecked=mode;toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,toggle));
  w.UpdateLayout();
  if(night!=mode||ReadTheme()!=mode||!previous.SequenceEqual(Selected())||w.Background.ToString()!=Paint("DCE7FC").ToString())throw new Exception("Appearance");
+ var gradient=(System.Windows.Media.LinearGradientBrush)Get<Button>("Start").Background; if(gradient.GradientStops[1].Color.ToString()!=(mode?"#FF2068B5":"#FF2063AD"))throw new Exception("Nordic Blue");
  var settings=SettingsWindow();settings.Measure(new Size(650,600));settings.Arrange(new Rect(0,0,650,600));
  if(settings.Background.ToString()!=Paint("DCE7FC").ToString())throw new Exception("Dialog theme");
  }
@@ -968,7 +976,7 @@ static void Theme(Window window){
  Palette(window);window.SourceInitialized+=(s,e)=>Caption(window);
  var icon=new System.Windows.Media.DrawingGroup();
  using(var dc=icon.Open()){
- var pen=new System.Windows.Media.Pen(System.Windows.Media.Brushes.SlateBlue,2.8);
+ var pen=new System.Windows.Media.Pen(Paint("2063AD"),2.8);
  dc.DrawGeometry(null,pen,System.Windows.Media.Geometry.Parse("M1,9 L16,1 31,9 16,17 Z M1,16 L16,24 31,16 M1,23 L16,31 31,23"));
  }
  window.Icon=new System.Windows.Media.DrawingImage(icon);
@@ -1035,7 +1043,7 @@ static void TestSettings(){
 const string SettingsUI=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt  ·  Settings' Width='650' Height='600' MinWidth='460' MinHeight='380' WindowStartupLocation='CenterOwner' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14'>
 <DockPanel Margin='24'>
 <TextBlock DockPanel.Dock='Top' FontSize='25' FontWeight='SemiBold' Margin='0,0,0,18'>Settings</TextBlock>
-<Button DockPanel.Dock='Bottom' IsCancel='True' HorizontalAlignment='Right' Margin='0,14,0,0' Background='#5842CF' Foreground='White' Padding='24,9'>Close</Button>
+<Button DockPanel.Dock='Bottom' IsCancel='True' HorizontalAlignment='Right' Margin='0,14,0,0' Background='{DynamicResource tone5F50D4}' Foreground='White' Padding='24,9'>Close</Button>
 <ScrollViewer VerticalScrollBarVisibility='Auto'><StackPanel>
 <Border CornerRadius='16' Padding='16' Margin='0,0,0,12' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
 <DockPanel><Button Name='ChangeStorage' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Turn on</Button><StackPanel>
@@ -1441,7 +1449,7 @@ static TextBlock Note(Panel panel,string text,bool strong=false){
 }
 static Button Act(Panel panel,string title,Action action,bool primary=false){
  var button=new Button{Content=title,Margin=new Thickness(3,4,3,4),Padding=new Thickness(14,9,14,9)};
- if(primary){button.Background=System.Windows.Media.Brushes.SlateBlue;button.Foreground=System.Windows.Media.Brushes.White;}
+ if(primary){button.Background=Paint("5F50D4");button.Foreground=System.Windows.Media.Brushes.White;}
  button.Click+=(s,e)=>{try{action();}catch(Exception ex){MessageBox.Show(ex.Message,"Savepunkt");}};
  panel.Children.Add(button);return button;
 }
@@ -1719,7 +1727,7 @@ static void SpecialSaves(){
  }
  if(choices.Count==0)Note(body,"No matching folders were found.");
  var info=Note(body,errors.Count+" locations skipped. Use Show in the main list to inspect files.");
- var add=new Button{Content="Add selected",Padding=new Thickness(16,9,16,9),Background=System.Windows.Media.Brushes.SlateBlue,Foreground=System.Windows.Media.Brushes.White};
+ var add=new Button{Content="Add selected",Padding=new Thickness(16,9,16,9),Background=Paint("5F50D4"),Foreground=System.Windows.Media.Brushes.White};
  Act(footer,"Cancel",d.Close);footer.Children.Add(add);
  bool busy=false;d.Closing+=(s,e)=>e.Cancel=busy;
  add.Click+=async(s,e)=>{
@@ -1898,8 +1906,8 @@ const string FileText=@"
 <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='CheckBox'>
 <DockPanel Background='Transparent'><Border Name='Sq' Height='16' Width='16' CornerRadius='4' BorderBrush='{DynamicResource tone76819D}' BorderThickness='1' Margin='0,0,9,0' VerticalAlignment='Center'><Path Name='Ok' Data='M2,7 L6,11 L12,3' Stroke='#FFFFFF' StrokeThickness='2' Visibility='Hidden'/></Border><ContentPresenter VerticalAlignment='Center'/></DockPanel>
 <ControlTemplate.Triggers>
-<Trigger Property='IsChecked' Value='True'><Setter TargetName='Sq' Property='Background' Value='#5842CF'/><Setter TargetName='Ok' Property='Visibility' Value='Visible'/></Trigger>
-<Trigger Property='IsChecked' Value='{x:Null}'><Setter TargetName='Sq' Property='Background' Value='#5842CF'/><Setter TargetName='Ok' Property='Data' Value='M2,7 L12,7'/><Setter TargetName='Ok' Property='Visibility' Value='Visible'/></Trigger>
+<Trigger Property='IsChecked' Value='True'><Setter TargetName='Sq' Property='Background' Value='{DynamicResource tone5F50D4}'/><Setter TargetName='Ok' Property='Visibility' Value='Visible'/></Trigger>
+<Trigger Property='IsChecked' Value='{x:Null}'><Setter TargetName='Sq' Property='Background' Value='{DynamicResource tone5F50D4}'/><Setter TargetName='Ok' Property='Data' Value='M2,7 L12,7'/><Setter TargetName='Ok' Property='Visibility' Value='Visible'/></Trigger>
 <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Sq' Property='BorderBrush' Value='{DynamicResource tone5943BA}'/></Trigger>
 </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 <Style TargetType='ScrollBar'><Style.Triggers><Trigger Property='Orientation' Value='Vertical'>
@@ -1983,7 +1991,7 @@ const string FileText=@"
 </StackPanel></ScrollViewer></DockPanel>
 <Border Grid.Column='1' Margin='0,6,8,8' CornerRadius='24' Background='{DynamicResource tone65FFFFFF}' BorderBrush='{DynamicResource toneCDFFFFFF}' BorderThickness='1'>
 <Grid Margin='26,22,26,16'><Grid.RowDefinitions><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/><RowDefinition/><RowDefinition Height='Auto'/></Grid.RowDefinitions>
-<DockPanel><Button Name='Start' DockPanel.Dock='Right' Foreground='#FFFFFF' Padding='20,13' Margin='0' VerticalAlignment='Center' ><Button.Background><LinearGradientBrush StartPoint='.2,0' EndPoint='.8,1'><GradientStop Color='#8269EF'/><GradientStop Color='#5744CD' Offset='.44'/><GradientStop Color='#4339B1' Offset='1'/></LinearGradientBrush></Button.Background>Back up</Button>
+<DockPanel><Button Name='Start' DockPanel.Dock='Right' Foreground='#FFFFFF' Padding='20,13' Margin='0' VerticalAlignment='Center' ><Button.Background><LinearGradientBrush StartPoint='.2,0' EndPoint='.8,1'><GradientStop Color='{DynamicResource color387DC3}'/><GradientStop Color='{DynamicResource color2063AD}' Offset='.44'/><GradientStop Color='{DynamicResource color174B8D}' Offset='1'/></LinearGradientBrush></Button.Background>Back up</Button>
 <Button Name='Preview' DockPanel.Dock='Right' Padding='17,13' Margin='0,0,10,0' VerticalAlignment='Center'>Preview</Button>
 <TextBlock FontSize='27' FontWeight='SemiBold' VerticalAlignment='Center'>Backup</TextBlock></DockPanel>
 <Border Grid.Row='1' CornerRadius='16' Margin='0,20,0,22' Padding='17,15' BorderThickness='1' BorderBrush='{DynamicResource toneF0FFFFFF}'>
