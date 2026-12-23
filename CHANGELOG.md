@@ -2,6 +2,7 @@
 
 ## 1.4.2
 
+- Grouped Settings by topic and highlighted Backup options with the current copy method, exclusion count, schedule and destination.
 - Use a separate embedded installer instead of reopening the running Setup file. Request Windows elevation explicitly when moving a per-user installation to Program Files. Keep the existing installation if the second installer cannot start.
 - Distinguish cancellation from Windows launch errors and Setup exit codes. Enable diagnostic logging for the second installer.
 

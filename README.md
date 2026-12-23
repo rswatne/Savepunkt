@@ -57,7 +57,7 @@ On Backup, choose **Add folder** for a whole folder or **Add files** for individ
 
 ## What's new in 1.1.0
 
-Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backup options and schedule** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
+Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backups → Backup options** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
 
 ![Savepunkt Dashboard](docs/dashboard-dark.png)
 

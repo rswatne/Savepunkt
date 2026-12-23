@@ -35,6 +35,10 @@ static void RenderDialog(Window d,string label,int width,int height){
 }
 static void Demo(){
  LibraryDemo();
+ var settings=SettingsWindow();
+ ((TextBlock)settings.FindName("StorePath")).Text=@"Portable mode is off" + "\n" + @"C:\Users\Demo\AppData\Local\Savepunkt";
+ ((TextBlock)settings.FindName("CurrentFolder")).Text=@"E:\Game Backups";
+ RenderDialog(settings,"Settings",680,700);
  if(Environment.GetCommandLineArgs().Contains("--update-preview"))ShowUpdate(new Version("1.3.5"));
  var rows=Get<StackPanel>("Rows");rows.Children.Clear();dirs.Clear();
  string root=@"C:\Users\Demo\Saved Games";

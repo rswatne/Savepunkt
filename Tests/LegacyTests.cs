@@ -105,7 +105,11 @@ static void ThemeTest(){
  w.UpdateLayout();
  if(night!=mode||ReadTheme()!=mode||!previous.SequenceEqual(Selected())||w.Background.ToString()!=Paint("DCE7FC").ToString())throw new Exception("Appearance");
  var gradient=(System.Windows.Media.LinearGradientBrush)Get<Button>("Start").Background; if(gradient.GradientStops[1].Color.ToString()!=(mode?"#FF2068B5":"#FF2063AD"))throw new Exception("Nordic Blue");
- var settings=SettingsWindow();settings.Measure(new Size(650,600));settings.Arrange(new Rect(0,0,650,600));
+ var settings=SettingsWindow();
+ var content=(FrameworkElement)settings.Content;
+ content.Measure(new Size(650,600));content.Arrange(new Rect(0,0,650,600));content.UpdateLayout();
+ var backup=(Button)settings.FindName("BackupPreferences");
+ if(backup.ActualHeight<=0 || backup.TranslatePoint(new Point(0,backup.ActualHeight),content).Y>540 || string.IsNullOrWhiteSpace(((TextBlock)settings.FindName("BackupSummary")).Text))throw new Exception("Backup options visibility");
  if(settings.Background.ToString()!=Paint("DCE7FC").ToString())throw new Exception("Dialog theme");
  }
  Console.WriteLine("Theme switch OK");

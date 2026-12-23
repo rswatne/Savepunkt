@@ -86,6 +86,7 @@ partial class Savepunkt
     static Window SettingsWindow()
     {
         var d = (Window)ReadWindow("Settings"); DialogTheme(d); BindStorage(d); BindDonation(d);
+        d.Height = Math.Min(d.Height, SystemParameters.WorkArea.Height);
         var refreshDesktop = BindDesktopOptions(d, LoginOption);
         var panel = (StackPanel)d.FindName("UpdatesPanel");
         var automatic = Field(panel, "Check for updates when Savepunkt opens", prefs.Updates);
@@ -97,7 +98,17 @@ partial class Savepunkt
             catch (Exception ex) { automatic.IsChecked = prefs.Updates = previous; MessageBox.Show(d, ex.Message, "Savepunkt"); }
         };
         BindUpdates(d, panel);
-        ((Button)d.FindName("BackupPreferences")).Click += (s, e) => { Preferences(d); refreshDesktop(); };
+        var summary = (TextBlock)d.FindName("BackupSummary");
+        Action refreshBackup = () => {
+            var count = Patterns(prefs.Exclude).Length;
+            string schedule = prefs.Frequency == "Off" ? "Schedule off" : prefs.Frequency;
+            if (schedule == "Weekly") schedule += " on " + (DayOfWeek)prefs.Weekday;
+            if (prefs.Frequency == "Daily" || prefs.Frequency == "Weekly") schedule += " at " + prefs.Time;
+            summary.Text = (prefs.Smart ? "Smart Backup" : "Full copies") + "  ·  " +
+                count + (count == 1 ? " exclusion" : " exclusions") + "  ·  " + schedule;
+        };
+        refreshBackup();
+        ((Button)d.FindName("BackupPreferences")).Click += (s, e) => { Preferences(d); refreshDesktop(); refreshBackup(); };
         var label = (TextBlock)d.FindName("CurrentFolder");
         Action refresh = () => label.Text = dest ?? "No destination selected";
         refresh();
