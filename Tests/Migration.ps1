@@ -19,9 +19,30 @@ foreach($f in Get-ChildItem "$repo\Installer\*.iss"){
   if($f.Name -eq 'Migration.iss'){
     $src=$src.Replace('Result := CheckFile(ExpandConstant(''{tmp}'') + ExeName, ExpectedExe);','if ExpandConstant(''{param:FAILCHECK|0}'') = ''1'' then Result := CheckFile(ExpandConstant(''{tmp}'') + ExeName, ExpectedLicense) else Result := CheckFile(ExpandConstant(''{tmp}'') + ExeName, ExpectedExe);')
   }
+  if($f.Name -eq 'MoveWizard.iss'){
+    # Exercise the embedded installer handoff without elevating or writing HKLM.
+    $src=$src.Replace("ShellExec('runas',","ShellExec('open',")
+    $probe=@'
+var Target: String;
+    ProbeCode: Integer;
+begin
+  if ExpandConstant('{param:HANDOFF|0}') = '1' then begin
+    if not LaunchMove('/CURRENTUSER /SPMOVE=1 /LOG="' + ExpandConstant('{src}') + '\child.log" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="' + ExpandConstant('{app}') + '"',True,ProbeCode) or (ProbeCode <> 0) then
+      Result := 'Handoff failed ' + IntToStr(ProbeCode) + ' ' + ExpandConstant('{srcexe}')
+    else
+      Result := 'Handoff complete';
+    Log(Result);
+    exit;
+  end;
+'@
+    $src=$src.Replace([string][char]13,'').Replace("var Target: String;`nbegin",$probe)
+  }
   Set-Content "$base\Installer\$($f.Name)" $src -Encoding utf8BOM
 }
 $version=([xml](Get-Content "$repo\Savepunkt.csproj" -Raw)).Project.PropertyGroup[0].Version
+New-Item -ItemType Directory "$base\obj" | Out-Null
+& $Compiler /Q /DMoveChild "/O$base\obj" "/DVersion=$version" "$base\Installer\Savepunkt.iss"
+if($LASTEXITCODE){throw 'Fixture child compile failed'}
 & $Compiler /Q "/DVersion=$version" "$base\Installer\Savepunkt.iss"
 if($LASTEXITCODE){throw 'Fixture compile failed'}
 $exe="$base\artifacts\$version\Savepunkt-$version-Setup.exe"
@@ -32,7 +53,9 @@ function Invoke-FixtureSetup($dir,$expected){
   if(($p.ExitCode -eq 0) -ne ($expected -notin 'blocked','failedcheck')){Get-Content $log -Tail 15;throw "Unexpected $expected result $($p.ExitCode)"}
 }
 try {
-  Invoke-FixtureSetup $old 'initial'
+  $handoff=Start-Process $exe -ArgumentList "/CURRENTUSER /HANDOFF=1 /VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=""$old"" /LOG=""$base\handoff.log""" -WindowStyle Hidden -PassThru -Wait
+  if(!(Select-String -Path "$base\handoff.log" -Pattern 'Handoff complete' -Quiet) -or !(Test-Path "$old\Savepunkt.exe")){throw "Installer handoff failed. See $base\handoff.log"}
+  Write-Host 'Embedded installer handoff OK (non-elevated fixture)'
   if(!(Test-Path $key)){throw 'Missing fixture registration'}
   Get-ItemProperty $key | Select-Object InstallLocation,UninstallString,DisplayName | Format-List
   Set-Content "$old\personal.txt" 'keep'

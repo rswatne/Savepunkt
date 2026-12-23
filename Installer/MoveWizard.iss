@@ -27,6 +27,28 @@ begin
   ScopePage.SelectedValueIndex := 0;
 end;
 
+function LaunchMove(Params: String; ToAllUsers: Boolean; var Code: Integer): Boolean;
+var SetupPath: String;
+begin
+#ifdef MoveChild
+  Result := False;
+  Code := 13;
+#else
+  SetupPath := ExpandConstant('{tmp}\MoveChild.exe');
+  ExtractTemporaryFile('MoveChild.exe');
+  if not CheckFile(SetupPath,'{#GetSHA256OfFile("..\obj\MoveChild.exe")}') then begin
+    Result := False;
+    Code := 13;
+    exit;
+  end;
+  Code := 0;
+  if ToAllUsers then
+    Result := ShellExec('runas',SetupPath,Params,ExtractFileDir(SetupPath),SW_SHOWNORMAL,ewWaitUntilTerminated,Code)
+  else
+    Result := ExecAsOriginalUser(SetupPath,Params,ExtractFileDir(SetupPath),SW_SHOWNORMAL,ewWaitUntilTerminated,Code);
+#endif
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 var Params, Destination: String;
     ExitCode: Integer;
@@ -46,15 +68,26 @@ begin
   end;
   if IsAdminInstallMode then Params := '/CURRENTUSER' else Params := '/ALLUSERS';
   if FileExists(ExpandConstant('{autodesktop}\Savepunkt.lnk')) then Params := Params + ' /TASKS="desktopicon"';
-  Params := Params + ' /SPMOVE=1 /NORESTART';
+  Params := Params + ' /SPMOVE=1 /NORESTART /LOG';
   WizardForm.Hide;
   try
-    Started := ExecAsOriginalUser(ExpandConstant('{srcexe}'),Params,'',SW_SHOWNORMAL,ewWaitUntilTerminated,ExitCode);
+    try
+      Started := LaunchMove(Params,not IsAdminInstallMode,ExitCode);
+    except
+      MsgBox('Setup could not start the move.' + #13#10 + GetExceptionMessage,mbError,MB_OK);
+      exit;
+    end;
   finally
     WizardForm.Show;
   end;
   if not Started or (ExitCode <> 0) then begin
-    MsgBox('The move did not finish. Your original installation was kept.',mbInformation,MB_OK);
+    if (not Started and (ExitCode = 1223)) or (Started and (ExitCode = 2)) then
+      MsgBox('Move canceled. Your original installation was kept.',mbInformation,MB_OK)
+    else if not Started then
+      MsgBox('Windows could not start Setup. Error ' + IntToStr(ExitCode) + ': ' +
+        SysErrorMessage(ExitCode) + #13#10 + 'Your original installation was kept.',mbError,MB_OK)
+    else
+      MsgBox('Setup stopped with exit code ' + IntToStr(ExitCode) + '. Check the latest Setup Log in the Windows temporary folder. Your original installation was kept.',mbError,MB_OK);
     exit;
   end;
   Destination := RegisteredDir(not IsAdminInstallMode);

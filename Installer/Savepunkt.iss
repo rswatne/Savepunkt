@@ -21,7 +21,11 @@ WizardStyle=modern
 UninstallDisplayIcon={app}\Savepunkt.exe
 SetupIconFile=..\Resources\Savepunkt.ico
 OutputDir=..\artifacts\{#Version}
+#ifdef MoveChild
+OutputBaseFilename=MoveChild
+#else
 OutputBaseFilename=Savepunkt-{#Version}-Setup
+#endif
 Compression=lzma2
 SolidCompression=yes
 CloseApplications=yes
@@ -31,13 +35,16 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
+#ifndef MoveChild
+Source: "..\obj\MoveChild.exe"; Flags: dontcopy
+#endif
 Source: "..\bin\Release\net48\Savepunkt.exe"; DestDir: "{app}"
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "Savepunkt-LICENSE.txt"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\Savepunkt"; Filename: "{app}\Savepunkt.exe"
 Name: "{autodesktop}\Savepunkt"; Filename: "{app}\Savepunkt.exe"; Tasks: desktopicon
 [Run]
-Filename: "{app}\Savepunkt.exe"; Description: "Launch Savepunkt"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Savepunkt.exe"; Description: "Launch Savepunkt"; Flags: nowait postinstall skipifsilent; Check: OfferLaunch
 Filename: "{app}\Savepunkt.exe"; Flags: nowait runasoriginaluser skipifnotsilent; Check: IsAppUpdate
 [Code]
 function InstallRoot(Param: String): String;
@@ -48,6 +55,11 @@ begin
     Result := ExpandConstant('{commonpf64}')
   else
     Result := ExpandConstant('{commonpf32}');
+end;
+function OfferLaunch(): Boolean;
+begin
+  { A directly elevated child cannot safely launch the app as the original user. }
+  Result := not (IsAdminInstallMode and (ExpandConstant('{param:SPMOVE|0}') = '1'));
 end;
 function IsAppUpdate(): Boolean;
 begin

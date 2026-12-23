@@ -1,4 +1,4 @@
-# Savepunkt 1.4.1
+# Savepunkt 1.4.2
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -118,7 +118,7 @@ On first installation, Setup offers two choices.
 - **Install for all users (recommended)** installs in `Program Files\Savepunkt` and requires administrator approval.
 - **Install for me only** uses `%LOCALAPPDATA%\Programs\Savepunkt` for the current Windows account.
 
-Start menu and optional desktop shortcuts follow the installation choice. Settings and profiles remain separate for each Windows account under `%LOCALAPPDATA%\Savepunkt`. Updates reuse the existing installation mode and folder. All-user updates may request Windows administrator approval. To move an existing installation, exit Savepunkt from the tray, then launch Setup manually from the same Windows account. Choose the first option to keep the current location or browse for a different folder. The second option opens Setup for the other installation mode. Switching from all users to one user removes the shared installation for everyone. Do not switch modes if other accounts still depend on it. Uninstall through Windows Settings. User profiles, history and backups stay in place. The standalone EXE uses the same local data. If you move from standalone to installed and use sign-in scheduling, save that schedule again to register the installed path.
+Start menu and optional desktop shortcuts follow the installation choice. Settings and profiles remain separate for each Windows account under `%LOCALAPPDATA%\Savepunkt`. Updates reuse the existing installation mode and folder. All-user updates may request Windows administrator approval. To move an existing installation, exit Savepunkt from the tray, then launch Setup manually from the same Windows account. Choose the first option to keep the current location or browse for a different folder. The second option opens Setup for the other installation mode, even at the same version. Approve the Windows administrator prompt when moving to Program Files. Open Savepunkt from the Start menu after the move. If Setup reports a failure, note the Windows error or Setup exit code. Switching from all users to one user removes the shared installation for everyone. Do not switch modes if other accounts still depend on it. Uninstall through Windows Settings. User profiles, history and backups stay in place. The standalone EXE uses the same local data. If you move from standalone to installed and use sign-in scheduling, save that schedule again to register the installed path.
 
 ### Moving an installation
 

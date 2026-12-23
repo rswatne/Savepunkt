@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2
+
+- Use a separate embedded installer instead of reopening the running Setup file. Request Windows elevation explicitly when moving a per-user installation to Program Files. Keep the existing installation if the second installer cannot start.
+- Distinguish cancellation from Windows launch errors and Setup exit codes. Enable diagnostic logging for the second installer.
+
 ## 1.4.1
 
 - Moved Windows startup, hidden startup, minimize-to-tray and close-to-tray controls to the top of Settings. Changes are saved immediately.
