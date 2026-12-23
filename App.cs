@@ -45,6 +45,7 @@ partial class Savepunkt
         roots[2] = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         roots = fast.Concat(roots).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         Add(home + @"\Saved Games", false); Add(docs + @"\My Games", false);
+        Get<Button>("Special").Click += (s, e) => SpecialSaves();
         Get<Button>("FindGames").Click += (s, e) => FindGamesWindow(fast, roots).ShowDialog();
         SetupSources();
         Get<Button>("Target").Click += (s, e) => { var p = Pick(); if (p != null) { dest = p; Get<TextBlock>("PathLabel").Text = p; } };

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+- Restored the Cracked Games sidebar shortcut while keeping it in Find games.
+
 ## 1.3.1
 
 - Grouped six search tools under Find games and simplified the Backup toolbar.

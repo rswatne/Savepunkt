@@ -33,6 +33,7 @@
 <Button Style='{StaticResource Nav}' Name='History' Tag='&#xE81C;'>History</Button>
 <TextBlock Style='{StaticResource Section}'>FIND AND ADD</TextBlock>
 <Button Style='{StaticResource Nav}' Name='FindGames' Tag='&#xE721;'>Find games</Button>
+<Button Style='{StaticResource Nav}' Name='Special' Tag='&#xE8B7;'>Cracked Games</Button>
 <Button Style='{StaticResource Nav}' Name='Personal' Tag='&#xE8B7;'>Personal folders</Button>
 <Button Style='{StaticResource Nav}' Name='Apps' Tag='&#xECAA;'>Applications</Button>
 <TextBlock Style='{StaticResource Section}'>RESTORE</TextBlock>

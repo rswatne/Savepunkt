@@ -1,4 +1,4 @@
-# Savepunkt 1.3.1
+# Savepunkt 1.3.2
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -6,13 +6,13 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.3.1-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.3.2-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.3.1-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.3.2-dark.png)
 
 ## Find games
 
-Use **Find games** in the sidebar for Quick scan, Deep scan, Installed games, Scan game folder, Cracked Games and Save Detector. Quick and Deep scan include the local game database and merge matching paths. Scan game folder stays within the chosen folder. Use Add folder or Add files on the main screen for direct selection.
+**Cracked Games** is also available directly below **Find games** in the sidebar. Use **Find games** for Quick scan, Deep scan, Installed games, Scan game folder, Cracked Games and Save Detector. Quick and Deep scan include the local game database and merge matching paths. Scan game folder stays within the chosen folder. Use Add folder or Add files on the main screen for direct selection.
 
 ![Find games](docs/Find-games-light.png)
 
@@ -103,7 +103,7 @@ Open Savepunkt.csproj in Visual Studio 2022 with the .NET desktop workload, or u
 ~~~powershell
 .\build.ps1                  # Incremental build to bin/Release/net48/Savepunkt.exe
 .\test.ps1                   # Regression suite on a local NTFS drive
-.\test.ps1 -Visual           # Also compare both demo images against 1.3.1
+.\test.ps1 -Visual           # Also compare both demo images against 1.3.2
 .\package.ps1 -PortableOnly  # Rebuild only the portable ZIP
 .\package.ps1                # Full distribution, requires Inno Setup 6
 .\release.ps1                # Verify local distribution hashes without publishing
