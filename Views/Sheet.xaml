@@ -1,0 +1,4 @@
+<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='720' Height='580' MinWidth='520' MinHeight='350' WindowStartupLocation='CenterOwner' FontFamily='Segoe UI' FontSize='14' Foreground='{DynamicResource tone19243F}'>
+ <DockPanel Margin='24'><TextBlock DockPanel.Dock='Top' FontSize='25' FontWeight='SemiBold' Name='Heading' Margin='0,0,0,16'/>
+ <StackPanel DockPanel.Dock='Bottom' Name='Actions' Orientation='Horizontal' HorizontalAlignment='Right' Margin='0,16,0,0'/>
+ <Border Padding='16' Background='{DynamicResource toneBDFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' CornerRadius='18'><ScrollViewer VerticalScrollBarVisibility='Auto'><StackPanel Name='Body'/></ScrollViewer></Border></DockPanel></Window>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <Version>1.2.1</Version>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Resources\Savepunkt.ico</ApplicationIcon>
+    <Description>Backup and restore for Windows</Description>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Deterministic>true</Deterministic>
+    <GenerateBindingRedirectsOutputType>false</GenerateBindingRedirectsOutputType>
+    <UseAppHost>false</UseAppHost>
+    <Configurations>Debug;Release;Tests;Demo</Configurations>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Tests'">
+    <OutputType>Exe</OutputType>
+    <DefineConstants>TESTS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Demo'">
+    <OutputType>Exe</OutputType>
+    <DefineConstants>DEMO</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="App.cs;MainWindow.xaml.cs;Core\*.cs;Features\*.cs;Themes\*.cs;Views\*.cs" />
+    <Compile Include="Tests\*.cs" Condition="'$(Configuration)'=='Tests' Or '$(Configuration)'=='Demo'" />
+    <Reference Include="System.Windows.Forms;System.Drawing;System.Xaml;WindowsBase;PresentationCore;PresentationFramework;System.Web.Extensions;System.IO.Compression;System.Net.Http;Microsoft.VisualBasic" />
+    <EmbeddedResource Include="*.xaml;Views\*.xaml;Themes\*.xaml" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\applications.json" LogicalName="applications" />
+    <EmbeddedResource Include="Resources\db" LogicalName="db" />
+    <EmbeddedResource Include="LICENSE" LogicalName="license" />
+  </ItemGroup>
+</Project>

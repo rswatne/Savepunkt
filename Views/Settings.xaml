@@ -1,0 +1,25 @@
+<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt  ·  Settings' Width='650' Height='600' MinWidth='460' MinHeight='380' WindowStartupLocation='CenterOwner' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14'>
+<DockPanel Margin='24'>
+<TextBlock DockPanel.Dock='Top' FontSize='25' FontWeight='SemiBold' Margin='0,0,0,18'>Settings</TextBlock>
+<Button DockPanel.Dock='Bottom' IsCancel='True' HorizontalAlignment='Right' Margin='0,14,0,0' Background='{DynamicResource tone5F50D4}' Foreground='White' Padding='24,9'>Close</Button>
+<ScrollViewer VerticalScrollBarVisibility='Auto'><StackPanel>
+<Border CornerRadius='16' Padding='16' Margin='0,0,0,12' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
+<StackPanel><Button Name='BackupPreferences' Padding='14,9' HorizontalAlignment='Left' Margin='0,0,0,14'>Backup options and schedule</Button><DockPanel><Button Name='ChangeStorage' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Turn on</Button><StackPanel>
+<TextBlock FontWeight='SemiBold'>Portable mode</TextBlock><TextBlock Name='StorePath' TextWrapping='Wrap' Margin='0,5,0,4' Foreground='{DynamicResource tone425279}'/>
+<TextBlock TextWrapping='Wrap' FontSize='12'>Keep settings, profiles and history in Data next to Savepunkt. Your backup destination stays separate.</TextBlock></StackPanel></DockPanel></StackPanel></Border>
+
+<Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
+<DockPanel><Button Name='ChangeFolder' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Choose folder</Button><StackPanel>
+<TextBlock FontWeight='SemiBold'>Destination for current selection</TextBlock><TextBlock Name='CurrentFolder' TextWrapping='Wrap' Margin='0,5,0,0' Foreground='{DynamicResource tone425279}'/></StackPanel></DockPanel></Border>
+<Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' Margin='0,12,0,0'>
+<DockPanel><Button Name='Donate' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0' Padding='14,9'>Donate with PayPal</Button>
+<StackPanel><TextBlock FontWeight='SemiBold'>Support Savepunkt</TextBlock>
+<TextBlock Name='DonationHint' TextWrapping='Wrap' Margin='0,5,0,0' Foreground='{DynamicResource tone425279}'>Opens PayPal in your default browser.</TextBlock></StackPanel></DockPanel></Border>
+<Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' Margin='0,12,0,0'>
+<Expander Header='About Savepunkt' Name='AboutSection' Foreground='{DynamicResource tone19243F}' FontWeight='SemiBold'><StackPanel Margin='6,12,0,0'>
+<TextBlock>Savepunkt @VERSION@</TextBlock>
+<Expander Name='Licenses' Header='Third-party licenses' Foreground='{DynamicResource tone403798}' Margin='0,12,0,0'><StackPanel Margin='0,10,0,0'>
+<TextBlock Foreground='{DynamicResource tone19243F}'>Ludusavi Manifest · MIT</TextBlock>
+<TextBlock FontWeight='Normal' Foreground='{DynamicResource tone425279}' TextWrapping='Wrap' Margin='0,4,0,8'>Local game database excerpt based on PCGamingWiki data.&#10;https://github.com/mtkennerly/ludusavi-manifest</TextBlock>
+<TextBox Name='Terms' FontWeight='Normal' FontSize='13' Background='{DynamicResource toneCFFFFFFF}' Foreground='{DynamicResource tone19243F}' Padding='10' Height='192' BorderThickness='0' IsReadOnly='True' TextWrapping='Wrap' VerticalScrollBarVisibility='Auto'/>
+</StackPanel></Expander></StackPanel></Expander></Border></StackPanel></ScrollViewer></DockPanel></Window>

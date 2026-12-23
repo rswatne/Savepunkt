@@ -1,0 +1,39 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Security.Cryptography;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+using F=System.Windows.Forms;
+partial class Savepunkt {
+#if DEMO
+static void Demo(){
+ var rows=Get<StackPanel>("Rows");rows.Children.Clear();dirs.Clear();
+ string root=@"C:\Users\Demo\Saved Games";
+ Add(root,false);Add(@"C:\Users\Demo\Documents\My Games",false);Add(@"C:\Users\Demo\AppData\Roaming\BambuStudio\user",false);
+ var first=Items().First();Items().Last().Content="Bambu Studio   ·   app profile";
+ picks.Set(root+@"\id Software\DOOM",true);SyncRows();
+ Get<TextBlock>("PathLabel").Text=@"E:\Game Backups";
+ first.Uid="31 MB";Items().ElementAt(1).Uid="105 MB";Items().Last().Uid="4.8 MB";Say("Sample data   ·   Only DOOM is selected.");
+ var g=Get<Grid>("Main");g.Width=1160;g.Height=800;
+ g.Measure(new Size(1160,800));g.Arrange(new Rect(0,0,1160,800));g.UpdateLayout();
+ var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1160,800,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+ var body=(StackPanel)first.Template.FindName("Files",first);body.Visibility=Visibility.Visible;
+ ((Button)first.Template.FindName("Expand",first)).Content="Hide  ⌃";
+ body.Children.Add(new TextBlock{Text="2 subfolders   ·   130 files   ·   31 MB",Foreground=Paint("516080")});
+ var branch=new Branch{PathName=root};
+ branch.Kids["id Software"]=new Branch{PathName=root+@"\id Software",N=120,Bytes=23068672};
+ branch.Kids["id Software"].Kids["DOOM"]=new Branch{PathName=root+@"\id Software\DOOM",N=106,Bytes=20971520};
+ branch.Kids["id Software"].Kids["Other"]=new Branch{PathName=root+@"\id Software\Quake",N=14,Bytes=2097152};
+ branch.Kids["MachineGames"]=new Branch{PathName=root+@"\MachineGames",N=9,Bytes=9437184};
+ branch.Kids["MachineGames"].Kids["TheGreatCircle"]=new Branch{PathName=root+@"\MachineGames\TheGreatCircle",N=9,Bytes=9437184};
+ branch.Kids["desktop.ini"]=new Branch{PathName=root+@"\desktop.ini",File=true,N=1,Bytes=282,Date=new DateTime(2026,11,6,15,29,0)};
+ var tree=new BrowserTree(branch,picks,SyncRows);body.Children.Add(tree.Panel);
+ foreach(var row in tree.Panel.Children.OfType<DockPanel>())foreach(var button in row.Children.OfType<Button>())button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button));
+ g.UpdateLayout();bmp.Render(g);var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));using(var f=File.Create(night?"outputs/Savepunkt-1.0-dark.png":"outputs/Savepunkt-1.0-light.png"))png.Save(f);
+}
+#endif
+}

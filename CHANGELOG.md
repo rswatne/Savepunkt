@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Added a per-user Windows installer with Start menu integration and optional desktop shortcut.
+- Split the codebase into feature modules and embedded XAML layouts and palettes.
+- Added a Visual Studio project, isolated test build and repeatable distribution scripts.
+- Kept the standalone EXE, portable mode and existing backup format.
+
 ## 1.2.0
 
 - Added multiple file selection and mixed file and folder drops. Individual files are included in saved profiles, previews and schedules.

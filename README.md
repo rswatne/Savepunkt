@@ -1,8 +1,8 @@
-# Savepunkt 1.2.0
+# Savepunkt 1.2.1
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
-[**Windows EXE**](dist/Savepunkt-1.2.0.exe) · [**Portable ZIP**](dist/Savepunkt-1.2.0-portable.zip) · [SHA-256 checksums](dist/SHA256SUMS.txt) · [Save Detector preview](docs/Save-Detector.png)
+[Windows downloads](https://github.com/rswatne/Savepunkt/releases) · [Save Detector preview](docs/Save-Detector.png)
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
@@ -66,15 +66,29 @@ Settings includes a Support Savepunkt card. Donate with PayPal opens an external
 4. Use **Preview** to review the exact files, available space and possible running applications.
 5. Start the backup, check the report and test a restore before reinstalling Windows.
 
+## Setup and standalone editions
+
+Choose Setup for a per-user Windows installation with a Start menu shortcut and optional desktop shortcut. Use the same installation directory for upgrades. Uninstall through Windows Settings. User profiles, history and backups stay in place. The standalone EXE uses the same local data. If you move from standalone to installed and use sign-in scheduling, save that schedule again to register the installed path.
+
+For USB use, extract the complete portable ZIP. It contains the same EXE, the license and an empty Data/Savepunkt.portable marker. Keep that folder separate from the installed copy. All editions require Windows 10 or 11 and .NET Framework 4.8.
+
 ## Building from source
 
-Run the following command in Windows PowerShell from the repository root.
+Open Savepunkt.csproj in Visual Studio 2022 with the .NET desktop workload, or use a modern .NET SDK on Windows with the .NET Framework 4.8 developer pack or NuGet reference assemblies. Run the commands below from PowerShell in the repository root.
 
-```powershell
-.\build.ps1
-```
+~~~powershell
+.\build.ps1                  # Incremental build to bin/Release/net48/Savepunkt.exe
+.\test.ps1                   # Regression suite on a local NTFS drive
+.\test.ps1 -Visual           # Also compare both demo images against 1.2.0
+.\package.ps1 -PortableOnly  # Rebuild only the portable ZIP
+.\package.ps1                # Full distribution, requires Inno Setup 6
+.\release.ps1                # Verify local distribution hashes without publishing
+~~~
 
-The script produces Savepunkt-1.2.0.exe in the repository root. Prebuilt downloads are in dist.
+The full package appears in artifacts/<version> with the installer, standalone EXE, portable ZIP, source archive and SHA256SUMS.txt. Supply -Compiler to package.ps1 for a custom ISCC.exe location. The installer and app are unsigned. The packaging script includes only project sources and resources. It never imports an existing portable Data folder.
+
+Use release.ps1 -Publish only after explicit approval and a reviewed push to main. It requires authenticated GitHub CLI, creates a release at the matching commit and verifies downloaded assets. See PROJECT.md for the module map.
+
 The embedded game database is an extract of https://github.com/mtkennerly/ludusavi-manifest. See LICENSE.
 
 The Cracked Games category identifies possible save locations by folder names. It cannot determine licensing status. Only back up files you have the right to copy. Check the file list in Preview. The filename filter excludes common executable and archive types but cannot classify every file. Standard folder selection outside this category does not apply this filter.
