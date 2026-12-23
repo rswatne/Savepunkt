@@ -35,7 +35,7 @@ partial class Savepunkt
         if (LinkedParent(target) || src.Any(p => LinkedParent(p))) throw new Exception("Choose folders without links.");
         if (src.Any(p => Under(target, p))) throw new Exception("Choose a destination outside the source folders.");
         var log = new List<string>();
-        if (src.Any(x => filters.Keys.Any(y => Under(y, x) && !string.Equals(x, y, StringComparison.OrdinalIgnoreCase)))) throw new Exception("A folder includes a filtered app profile. Deselect its parent folder.");
+        if (plan == null && src.Any(x => filters.Keys.Any(y => Under(y, x) && !string.Equals(x, y, StringComparison.OrdinalIgnoreCase)))) throw new Exception("A folder includes a filtered app profile. Deselect its parent folder.");
         if (plan != null) log.AddRange(plan.Errors);
         var files = plan != null ? plan.Files : src.Where(p => !src.Any(q => !string.Equals(p, q, StringComparison.OrdinalIgnoreCase) && Under(p, q))).SelectMany(p => fromUI ? Sources(p, log) : RawFiles(p, log)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (files.Length == 0) throw new Exception("No readable files found. Check the folders and permissions.");

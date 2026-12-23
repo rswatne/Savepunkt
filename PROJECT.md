@@ -15,6 +15,9 @@ Savepunkt.csproj is the Visual Studio entry point and version source. The net48 
 | Portable settings and schedules | Core/Storage.cs, Options.cs, Scheduler.cs, Features/Preferences.cs |
 | Dashboard, tray, releases | Features/Dashboard.cs, Desktop.cs, Updates.cs |
 | Tests | Tests/Runner.cs, LegacyTests.cs, FeatureTests.cs, CustomSourceTests.cs |
+| Game library, health, timeline and duplicates | Features/Library.cs, Core/GameSnapshots.cs |
+| Profile editing and automatic rules | Features/ProfileEditor.cs, ExitRules.cs |
+| Restore conflicts and safety copies | Core/SafeRestore.cs, Tests/LibraryTests.cs |
 | Installer and artifacts | Installer/Savepunkt.iss, package.ps1, release.ps1 |
 
 App.xaml holds a shared resource dictionary inserted into the main window before parsing. Dynamic resources use the same keys in both themes. Keep resource basenames unique. Some dialogs are built in C# using Views/Dialogs.cs.

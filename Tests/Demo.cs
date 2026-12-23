@@ -10,7 +10,26 @@ using System.Windows.Markup;
 using F=System.Windows.Forms;
 partial class Savepunkt {
 #if DEMO
+static void LibraryDemo(){
+ var d=BuildLibrary();
+ var outer=(FrameworkElement)d.Content;
+ var host=(StackPanel)((StackPanel)d.FindName("Body")).Children.OfType<StackPanel>().Last();
+ foreach(var name in new[]{"Sky Harbor","Northern Trails"}){
+  var p=CurrentProfile(name);p.Target=@"E:\Game Backups";p.Favorite=name=="Sky Harbor";
+  GameCard(d,host,name,p,new Job(),()=>{});
+ }
+ d.Content=null;
+ var frame=new Border{Width=840,Height=820,Child=outer,Background=Paint("DCE7FC")};
+ frame.Resources.MergedDictionaries.Add(d.Resources);
+ System.Windows.Documents.TextElement.SetForeground(frame,Paint("19243F"));
+ System.Windows.Documents.TextElement.SetFontSize(frame,14);
+ frame.Measure(new Size(840,820));frame.Arrange(new Rect(0,0,840,820));frame.UpdateLayout();
+ var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(840,820,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+ bmp.Render(frame);var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+ using(var file=File.Create("outputs/Library-"+(night?"dark":"light")+".png"))png.Save(file);
+}
 static void Demo(){
+ LibraryDemo();
  var rows=Get<StackPanel>("Rows");rows.Children.Clear();dirs.Clear();
  string root=@"C:\Users\Demo\Saved Games";
  Add(root,false);Add(@"C:\Users\Demo\Documents\My Games",false);Add(@"C:\Users\Demo\AppData\Roaming\BambuStudio\user",false);

@@ -24,6 +24,7 @@ partial class Savepunkt
         int idx = (dirs.Count - 1) % 4; var bc = new System.Windows.Media.BrushConverter();
         var c = new CheckBox { Tag = p, Content = label, Uid = "…", ToolTip = p, IsChecked = picks.State(p), Background = (System.Windows.Media.Brush)bc.ConvertFromString(colors[idx]), Foreground = (System.Windows.Media.Brush)bc.ConvertFromString(inks[idx]) };
         c.SetResourceReference(CheckBox.BackgroundProperty, "tone" + colors[idx].Substring(1)); c.SetResourceReference(CheckBox.ForegroundProperty, "tone" + inks[idx].Substring(1)); c.Loaded += (s, e) => { if (directFiles.Contains(p)) { ((Button)c.Template.FindName("Expand", c)).Visibility = Visibility.Collapsed; ((System.Windows.Shapes.Path)c.Template.FindName("SourceGlyph", c)).Data = System.Windows.Media.Geometry.Parse("M4,1 H14 L20,7 V22 H4 Z M14,1 V7 H20 M8,12 H16 M8,16 H16"); } else Cover(c); };
+        var menu = new ContextMenu(); var remove = new MenuItem { Header = "Remove from list" }; remove.Click += (s, e) => RemoveSource(c); menu.Items.Add(remove); c.ContextMenu = menu;
         c.Click += (s, e) => { if (e.OriginalSource == c) { picks.Set(p, c.IsChecked == true); SyncRows(); } else if (e.OriginalSource == c.Template.FindName("Expand", c)) { e.Handled = true; Details(c); } }; Get<StackPanel>("Rows").Children.Add(c); QueueSize(c); if (!loading) Count();
     }
     static bool Active(CheckBox c)

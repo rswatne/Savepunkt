@@ -1,4 +1,4 @@
-# Savepunkt 1.2.1
+# Savepunkt 1.3.0
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -6,9 +6,27 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.2.0-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.3.0-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.2.0-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.3.0-dark.png)
+
+## Game library in 1.3.0
+
+Select the files and folders for a game, choose a destination and save a named profile in **My profiles**. Open **Game library** to see each profile, including older profiles. The **Cover** button links local artwork. Favorites appear first. **Back up** uses the saved selection and destination independently of the current main list.
+
+![Game library with sample profiles](docs/Library-dark.png)
+
+**Backup Health** reads the sources and latest matching backup when the library opens or refreshes. Protected means the selected paths and their SHA-256 digests match the stored files and index. Other states flag changes, missing backups, damage or inaccessible sources. This check can take time on large collections.
+
+**Timeline & restore** finds matching paths inside Savepunkt folders at the profile's current destination. It uses the current selection and exclusions. Profiles sharing paths can show the same backups. Changing destinations or moving files can hide previous matches. Use Restore files to open an older folder directly. Use the timeline to compare an earlier index to the latest one, extract elsewhere or restore to the listed original paths.
+
+**Safe restore** keeps existing files by default. Back up and replace asks for a separate safety location. Savepunkt checks all incoming files first, creates a verified independent Before-restore folder for conflicts, then replaces each file individually. Choose a safety folder outside your sources. Close the game first. Replacement requires a filesystem supporting atomic file replacement. If interrupted, completed replacements remain. Open the safety folder in Restore files to recover previous contents. Windows migration still skips conflicts.
+
+**Duplicates** groups identical SHA-256 contents and same-name variants by date. Nothing is deleted. Use the top button to scan your active Backup selection, or the button on one card to scan that profile.
+
+**Set exit rule** watches the exact executable path without launching it. Keep Savepunkt open. Accessible processes are sampled every three seconds, so very short runs can be missed. After the last matching process exits the saved profile runs once, waiting for open dialogs to close. The rule persists locally. Confirm portable rules again each session. Editing the saved selection or changing exclusions or Smart Backup may require setting the rule again. This is separate from the one-time Save Detector option.
+
+**My profiles** supports rename, duplicate, favorite, update, delete and JSON import/export. To edit, load the profile and adjust your list, then use Update from current list. Right-click a source for Remove from list. Deleting a profile removes its exit rule, leaving source files and backups intact. Exported profiles contain unencrypted paths. Import only trusted JSON. No exit rules are imported.
 
 ## Personal files and folders in 1.2.0
 
@@ -79,7 +97,7 @@ Open Savepunkt.csproj in Visual Studio 2022 with the .NET desktop workload, or u
 ~~~powershell
 .\build.ps1                  # Incremental build to bin/Release/net48/Savepunkt.exe
 .\test.ps1                   # Regression suite on a local NTFS drive
-.\test.ps1 -Visual           # Also compare both demo images against 1.2.0
+.\test.ps1 -Visual           # Also compare both demo images against 1.3.0
 .\package.ps1 -PortableOnly  # Rebuild only the portable ZIP
 .\package.ps1                # Full distribution, requires Inno Setup 6
 .\release.ps1                # Verify local distribution hashes without publishing
@@ -93,7 +111,7 @@ The embedded game database is an extract of https://github.com/mtkennerly/ludusa
 
 The Cracked Games category identifies possible save locations by folder names. It cannot determine licensing status. Only back up files you have the right to copy. Check the file list in Preview. The filename filter excludes common executable and archive types but cannot classify every file. Standard folder selection outside this category does not apply this filter.
 
-Backups are unencrypted. Close games and apps first. Keep the whole backup folder. Use Windows migration for mapped destinations or Restore files for manual extraction. Existing files are preserved. Application file filters are snapshots. Reopen Applications to refresh them. The CAD and alternate save location filters refresh before backup.
+Backups are unencrypted. Close games and apps first. Keep the whole backup folder. Use Windows migration for mapped destinations or Restore files for manual extraction. Existing files are preserved by default. Application file filters are snapshots. Reopen Applications to refresh them. The CAD and alternate save location filters refresh before backup.
 
 Profiles and history are stored under %LOCALAPPDATA%\Savepunkt. Windows dialogs, existing reports and user-defined names may use their original language.
 

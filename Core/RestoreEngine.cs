@@ -62,9 +62,7 @@ partial class Savepunkt
             if (keys.Length == 0) throw new Exception("No files in the selected folder.");
             MessageBox.Show("Select a destination for " + keys.Length + " files. You can use the original game folder or an empty folder.");
             var target = Pick(); if (target == null) return;
-            if (MessageBox.Show(keys.Length + " files to " + target + "\n\n" + string.Join("\n", keys.Take(5).Select(k => k.Substring(prefix.Length))) + "\n\nExisting files will be kept. Continue?", "Restore from a trusted backup", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-            Say("Verifying and restoring…");
-            var result = await Task.Run(() => Restore(root, target, files, prefix)); Say(result.Split('\n')[0]); MessageBox.Show(result);
+            ReviewRestore(w, root, files, prefix, target);
         }
         catch (Exception e) { Say("Could not restore. " + e.Message); }
         finally { panel.IsEnabled = true; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Added Game Library with custom covers, profile backups, health checks and a save timeline.
+- Added Safe Restore with verified safety copies before replacement.
+- Added a read-only duplicate and same-name variant finder and persistent per-profile exit rules.
+- Added profile editing, favorites, duplication, JSON import and export, deletion and source removal.
+
 ## 1.2.1
 
 - Added a per-user Windows installer with Start menu integration and optional desktop shortcut.

@@ -27,7 +27,10 @@ partial class Savepunkt
     }
     static List<string> CompareBackups(string first, string second)
     {
-        var before = Index(first); var after = Index(second);
+        return CompareIndexes(Index(first), Index(second));
+    }
+    static List<string> CompareIndexes(Dictionary<string, string> before, Dictionary<string, string> after)
+    {
         var result = new List<string>(); int added = 0, removed = 0, changed = 0;
         foreach (var key in before.Keys.Union(after.Keys, CI).OrderBy(k => k, CI))
         {

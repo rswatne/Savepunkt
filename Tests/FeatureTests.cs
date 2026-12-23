@@ -37,7 +37,7 @@ partial class Savepunkt {
    Require(Due(o,now,false)&&!Due(o,now.AddMinutes(-1),false)&&!Due(o,now.AddDays(1),false),"Weekly");
    o.Frequency="Daily";o.Last="20260105";Require(!Due(o,now,false)&&Due(o,now.AddDays(1),false),"Daily");
    o.Frequency="At sign-in";Require(Due(o,now,true)&&!Due(o,now,false),"Sign-in trigger");
-   Require(ReleaseText("{\"tag_name\":\"v1.3.0\"}").StartsWith("New release")&&ReleaseText("{\"tag_name\":\"v1.0.0\"}").StartsWith("Up to date"),"Version comparison");
+   Require(ReleaseText("{\"tag_name\":\"v9.0.0\"}").StartsWith("New release")&&ReleaseText("{\"tag_name\":\"v1.0.0\"}").StartsWith("Up to date"),"Version comparison");
    File.WriteAllText(src+@"\appmanifest_42.acf","\"name\" \"Example\" \"appid\" \"42\"");
    File.WriteAllText(src+@"\demo.item","{\"DisplayName\":\"Example\"}");
    Directory.CreateDirectory(src+@"\Test\Content");File.WriteAllText(src+@"\Test\goggame-42.info","{}");

@@ -4,8 +4,6 @@
 - 1.2.0 added individual file selections and mixed drag and drop.
 - 1.2.1 modularizes the desktop app and adds automated packaging and a per-user installer.
 
-## Candidates for review
-- Per-game library and save timeline using existing profiles and history.
-- Backup health indicators and recovery with an optional safety copy.
+- 1.3.0 added game profiles, timelines, health checks, duplicate discovery, safety copies, exit rules and profile management.
 
-These candidates have no scheduled release. Full-disk imaging is out of scope.
+Full-disk imaging remains out of scope.

@@ -28,6 +28,7 @@
 <StackPanel>
 <Border CornerRadius='20' BorderThickness='1' BorderBrush='{DynamicResource toneEFFFFFFF}' Background='{DynamicResource tone9EFFFFFF}' Padding='14,13'><DockPanel><TextBlock Width='32' Foreground='{DynamicResource tone503BC3}' FontFamily='Segoe MDL2 Assets' FontSize='17' VerticalAlignment='Center' Text='&#xE74E;'/><TextBlock Foreground='{DynamicResource tone372986}' FontWeight='SemiBold'>Backup</TextBlock></DockPanel></Border>
 <Button Style='{StaticResource Nav}' Name='Overview' Tag='&#xE80F;'>Dashboard</Button>
+<Button Style='{StaticResource Nav}' Name='Library' Tag='&#xE7FC;'>Game library</Button>
 <Button Style='{StaticResource Nav}' Name='Profiles' Tag='&#xE734;'>My profiles</Button>
 <Button Style='{StaticResource Nav}' Name='History' Tag='&#xE81C;'>History</Button>
 <TextBlock Style='{StaticResource Section}'>FIND AND ADD</TextBlock>

@@ -17,7 +17,8 @@ partial class Savepunkt
     static System.Web.Script.Serialization.JavaScriptSerializer Json() { return new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = 64000000 }; }
     public class Profile
     {
-        public string Name, Target;
+        public string Name, Target, CoverFile;
+        public bool Favorite;
         public string[] Paths, ProjectRoots, SpecialRoots, DirectFiles;
         public Dictionary<string, bool> Rules;
         public Dictionary<string, string[]> Filters;

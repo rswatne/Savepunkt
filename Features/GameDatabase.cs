@@ -110,7 +110,11 @@ partial class Savepunkt
     }
     static string[] AlternativeFiles(string dir, List<string> log)
     {
-        return Walk(dir, log, false).Where(f => Eligible(f) && !System.Text.RegularExpressions.Regex.IsMatch(f, @"(?i)\.(com|scr|iso|msi|zip|rar|7z|binpatch|asi|jar|vbs|js|sys|drv|patch)$")).ToArray();
+        return Walk(dir, log, false).Where(AlternativeEligible).ToArray();
+    }
+    static bool AlternativeEligible(string f)
+    {
+        return Eligible(f) && !System.Text.RegularExpressions.Regex.IsMatch(f, @"(?i)\.(com|scr|iso|msi|zip|rar|7z|binpatch|asi|jar|vbs|js|sys|drv|patch)$");
     }
     static void SpecialSaves()
     {

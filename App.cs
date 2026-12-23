@@ -17,6 +17,9 @@ partial class Savepunkt
     [STAThread]
     static void Main(string[] args)
     {
+#if TESTS
+        if(args.Length==1&&args[0]=="--fixture"){System.Threading.Thread.Sleep(1000);return;}
+#endif
         var english = System.Globalization.CultureInfo.GetCultureInfo("en-US");
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = english;
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = english;

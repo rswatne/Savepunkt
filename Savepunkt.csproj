@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <Version>1.2.1</Version>
+    <Version>1.3.0</Version>
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>Resources\Savepunkt.ico</ApplicationIcon>
     <Description>Backup and restore for Windows</Description>

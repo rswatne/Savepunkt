@@ -19,8 +19,7 @@ partial class Savepunkt
     static void Remember() { try { SaveProfile(activeName, "session.json"); } catch (Exception ex) { Say("Could not save selection. " + ex.Message); } }
     static void ApplyProfile(string file)
     {
-        var p = Json().Deserialize<Profile>(File.ReadAllText(file));
-        if (p == null || p.Paths == null || p.Rules == null || p.Filters == null || p.Labels == null || p.Paths.Any(x => x.Length < 4 || x[1] != ':' || Path.GetFullPath(x) != x) || p.Filters.Any(kv => kv.Value.Any(f => !Under(Path.GetFullPath(f), kv.Key) || f != Path.GetFullPath(f)))) throw new Exception("Invalid profile.");
+        var p = ReadProfile(file);
         loading = true;
         try
         {
@@ -53,23 +52,13 @@ partial class Savepunkt
     {
         StackPanel b, a; var d = Sheet("My profiles", out b, out a);
         Note(b, "Save current selection", true); Note(b, "Includes folders, individual selections, app filters and destination. Saving a new profile keeps previous profiles.");
-        var name = new TextBox { Padding = new Thickness(10), Margin = new Thickness(2, 6, 2, 10), MaxLength = 64 }; b.Children.Add(name);
+        var name = new TextBox { Background = Paint("F4F7FF"), Foreground = Paint("19243F"), CaretBrush = Paint("19243F"), Padding = new Thickness(10), Margin = new Thickness(2, 6, 2, 10), MaxLength = 64 }; b.Children.Add(name);
         Act(b, "Save as new profile", () =>
         {
             string n = name.Text.Trim(); if (n == "") throw new Exception("Enter a profile name.");
             SaveProfile(n, "profil-" + Guid.NewGuid().ToString("N") + ".json"); activeName = n; Remember(); Say("Profile saved · " + n); d.Close();
         }, true);
-        Note(b, "Load saved selection", true);
-        var files = Saved(); if (files.Length == 0) Note(b, "No named profiles yet. Your last selection is saved when you close the app.");
-        foreach (var file in files) try
-            {
-                var p = Json().Deserialize<Profile>(File.ReadAllText(file));
-                Act(b, p.Name + "    ·    " + p.Paths.Length + " sources in list    ·    " + File.GetLastWriteTime(file).ToString("dd.MM.yyyy HH:mm"), () =>
-                {
-                    if (MessageBox.Show("Replace the current selection with " + p.Name + "?", "Load profile", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { ApplyProfile(file); d.Close(); }
-                });
-            }
-            catch { Note(b, "Could not read " + Path.GetFileName(file)); }
+        Note(b, "Manage saved profiles", true); Note(b, "To edit sources, load a profile, change your selection, then choose Update from current list. Right-click a source to remove it from the list."); ManageProfiles(d, b);
         Act(a, "Close", d.Close); d.ShowDialog();
     }
 }

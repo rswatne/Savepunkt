@@ -15,7 +15,7 @@ partial class Savepunkt
     static void ShowMain() { w.Show(); w.WindowState = WindowState.Normal; w.Activate(); if (tray != null) tray.Visible = false; }
     static void Desktop(string[] args)
     {
-        ReadOptions(); atLogin = args.Contains("--scheduled"); if (portable) { prefs.Frequency = "Off"; prefs.Updates = false; }
+        ReadOptions(); ReadRules(); atLogin = args.Contains("--scheduled"); if (portable) { prefs.Frequency = "Off"; prefs.Updates = false; }
         tray = new F.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location), Text = "Savepunkt " + AppVersion };
         var menu = new F.ContextMenuStrip();
         menu.Items.Add("Open Savepunkt", null, (s, e) => ShowMain());
@@ -25,7 +25,9 @@ partial class Savepunkt
         w.StateChanged += (s, e) => { if (prefs.Tray && w.WindowState == WindowState.Minimized) { tray.Visible = true; w.Hide(); } };
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         timer.Tick += (s, e) => Scheduled();
+        var gameTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        gameTimer.Tick += (s, e) => WatchGames(); gameTimer.Start();
         bool started = false; w.ContentRendered += async (s, e) => { if (started) return; started = true; timer.Start(); Scheduled(); if (prefs.Updates) { await CheckRelease(); if (UpdateStatus.StartsWith("New release")) Say(UpdateStatus); } };
-        w.Closed += (s, e) => { timer.Stop(); tray.Visible = false; tray.Dispose(); menu.Dispose(); };
+        w.Closed += (s, e) => { gameTimer.Stop(); timer.Stop(); tray.Visible = false; tray.Dispose(); menu.Dispose(); };
     }
 }
