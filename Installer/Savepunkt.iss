@@ -59,12 +59,8 @@ begin
   Result := RegQueryDWordValue(HKLM32, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', Release) and (Release >= 528040);
   if not Result then MsgBox('Install Microsoft .NET Framework 4.8 or later first.', mbError, MB_OK);
 end;
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-begin
-  Result := '';
-  if FileExists(ExpandConstant('{app}\Data\Savepunkt.portable')) then
-    Result := 'Choose a folder separate from your portable copy.';
-end;
+#include "Migration.iss"
+#include "MoveWizard.iss"
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var Command, RunKey: String;
 begin

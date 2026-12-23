@@ -2,6 +2,7 @@
 
 ## 1.4.0
 
+- Move an existing installation from manual Setup, including a switch between per-user and shared installation. Verify the package and destination before cleanup. Preserve unrelated files and update matching sign-in paths.
 - Offer all-user installation in Program Files by default or current-user installation in local AppData. Preserve the installation mode and folder on upgrade.
 - Added Live Backup, configurable quiet periods and warnings about missing, empty or significantly smaller saves.
 - Added named snapshots, per-profile cleanup with confirmation, multiple destinations and local cloud sync folder support.

@@ -1,0 +1,57 @@
+# Compile an isolated per-user fixture. Never use the production AppId, shortcuts or Run value.
+param([string]$Compiler="$HOME\AppData\Local\Programs\Inno Setup 6\ISCC.exe")
+$ErrorActionPreference='Stop'
+$repo=Split-Path $PSScriptRoot
+$id=[guid]::NewGuid().ToString().ToUpper()
+$base=Join-Path $repo "obj\move-$id"
+$old="$base\old app"
+$new="$base\new app"
+$login="SavepunktTest-$id"
+$run='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$key="HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{$id}_is1"
+New-Item -ItemType Directory "$base\Installer","$base\bin\Release\net48","$base\Resources","$base\portable\Data","$base\icons" | Out-Null
+Copy-Item "$repo\bin\Release\net48\Savepunkt.exe" "$base\bin\Release\net48"
+Copy-Item "$repo\Resources\Savepunkt.ico" "$base\Resources"
+Copy-Item "$repo\LICENSE" $base
+foreach($f in Get-ChildItem "$repo\Installer\*.iss"){
+  $src=(Get-Content $f.FullName -Raw).Replace('DB43087F-703B-4DB1-96FB-1A413DCA4F24',$id).Replace('SavepunktScheduledBackup',$login).Replace('{autoprograms}',"$base\icons").Replace('{autodesktop}',"$base\icons")
+  if($src.Contains('PrivilegesRequired=admin') -and !$src.Contains("AppId={{$id}")){throw 'Fixture setup ID'}
+  if($f.Name -eq 'Migration.iss'){
+    $src=$src.Replace('Result := CheckFile(ExpandConstant(''{tmp}'') + ExeName, ExpectedExe);','if ExpandConstant(''{param:FAILCHECK|0}'') = ''1'' then Result := CheckFile(ExpandConstant(''{tmp}'') + ExeName, ExpectedLicense) else Result := CheckFile(ExpandConstant(''{tmp}'') + ExeName, ExpectedExe);')
+  }
+  Set-Content "$base\Installer\$($f.Name)" $src -Encoding utf8BOM
+}
+& $Compiler /Q /DVersion=1.4.0 "$base\Installer\Savepunkt.iss"
+if($LASTEXITCODE){throw 'Fixture compile failed'}
+$exe="$base\artifacts\1.4.0\Savepunkt-1.4.0-Setup.exe"
+function Invoke-FixtureSetup($dir,$expected){
+  $log="$base\$expected.log"
+  $extra=if($expected -eq 'failedcheck'){'/FAILCHECK=1'}else{''}
+  $p=Start-Process $exe -ArgumentList "$extra /CURRENTUSER /VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=""$dir"" /LOG=""$log""" -WindowStyle Hidden -PassThru -Wait
+  if(($p.ExitCode -eq 0) -ne ($expected -notin 'blocked','failedcheck')){Get-Content $log -Tail 15;throw "Unexpected $expected result $($p.ExitCode)"}
+}
+try {
+  Invoke-FixtureSetup $old 'initial'
+  if(!(Test-Path $key)){throw 'Missing fixture registration'}
+  Get-ItemProperty $key | Select-Object InstallLocation,UninstallString,DisplayName | Format-List
+  Set-Content "$old\personal.txt" 'keep'
+  Set-Content "$base\portable\Data\Savepunkt.portable" 'keep'
+  Set-ItemProperty -Path $run -Name $login -Value ('"'+$old+'\Savepunkt.exe" --scheduled')
+  Invoke-FixtureSetup "$base\portable" 'blocked'
+  if(!(Test-Path "$old\Savepunkt.exe") -or (Test-Path "$base\portable\Savepunkt.exe")){throw 'Portable guard'}
+  Invoke-FixtureSetup $new 'failedcheck'
+  if(!(Test-Path "$old\Savepunkt.exe") -or (Test-Path "$new\Savepunkt.exe") -or (Get-ItemPropertyValue $key InstallLocation).TrimEnd('\') -ne $old){throw 'Verification rollback failed'}
+  Write-Host 'Verification rollback OK'
+  Invoke-FixtureSetup $new 'moved'
+  if((Test-Path "$old\Savepunkt.exe") -or !(Test-Path "$new\Savepunkt.exe") -or (Get-Content "$old\personal.txt") -ne 'keep'){Get-Content "$base\moved.log" -Tail 10;throw "Move failed $base"}
+  if((Get-ItemPropertyValue $run $login) -ne ('"'+$new+'\Savepunkt.exe" --scheduled')){throw 'Startup mismatch'}
+  if((New-Object -ComObject WScript.Shell).CreateShortcut("$base\icons\Savepunkt.lnk").TargetPath -ne "$new\Savepunkt.exe"){throw 'Shortcut mismatch'}
+  Invoke-FixtureSetup $new 'inplace'
+  if(!(Test-Path "$new\Savepunkt.exe")){throw 'In-place failed'}
+  Write-Host 'Verified move, portable guard, user file, login, shortcut and in-place upgrade.'
+} finally {
+  foreach($dir in $new,$old){
+    if(Test-Path "$dir\unins000.exe"){Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -WindowStyle Hidden -Wait}
+  }
+  Remove-ItemProperty $run -Name $login -ErrorAction SilentlyContinue
+}

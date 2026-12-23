@@ -27,7 +27,7 @@ try {
   if(!$Compiler){throw 'Install Inno Setup 6 or specify -Compiler.'}
   & $Compiler /Q "/DVersion=$version" Installer\Savepunkt.iss
   if($LASTEXITCODE){throw 'Inno Setup failed'}
-  $source=@('App.cs','MainWindow.xaml.cs','App.xaml','MainWindow.xaml','Savepunkt.csproj','LICENSE','README.md','CHANGELOG.md','PROJECT.md','ROADMAP.md','AGENTS.md','.gitignore','.gitattributes','test.ps1','build.ps1','package.ps1','release.ps1','Resources\db','Resources\applications.json','Resources\Savepunkt.ico','Installer\Savepunkt.iss','Tools\IconMaker.cs')
+  $source=@('App.cs','MainWindow.xaml.cs','App.xaml','MainWindow.xaml','Savepunkt.csproj','LICENSE','README.md','CHANGELOG.md','PROJECT.md','ROADMAP.md','AGENTS.md','.gitignore','.gitattributes','test.ps1','build.ps1','package.ps1','release.ps1','Resources\db','Resources\applications.json','Resources\Savepunkt.ico','Installer\Savepunkt.iss','Installer\Migration.iss','Installer\MoveWizard.iss','Tools\IconMaker.cs','Tests\Migration.ps1')
   foreach($dir in 'Core','Features','Tests','Views','Themes','docs'){
     $source+=Get-ChildItem -File $dir | Where-Object {$_.Extension -in '.cs','.xaml','.png','.svg'} | ForEach-Object {Join-Path $dir $_.Name}
   }
