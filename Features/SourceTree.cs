@@ -146,7 +146,7 @@ partial class Savepunkt
             c.Uid = errors.Count > 0 && root.N == 0 ? "N/A" : SizeText(root.Bytes) + (errors.Count > 0 ? " *" : "");
             header.Text = root.Kids.Values.Count(x => !x.File) + " subfolders   ·   " + root.N + " files   ·   " + SizeText(root.Bytes) + (errors.Count > 0 ? "   ·   " + errors.Count + " skipped" : "");
             var tree = new BrowserTree(root, picks, SyncRows); openTrees[c] = tree;
-            body.Children.Add(new ScrollViewer { MaxHeight = 320, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = tree.Panel });
+            body.Children.Add(new FileListViewer { MaxHeight = 320, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = tree.Panel });
         }
         catch (Exception e) { header.Text = e.Message; }
     }

@@ -35,7 +35,7 @@ partial class Savepunkt
     }
     static string[] Selected() { return Items().Where(Active).Select(c => (string)c.Tag).ToArray(); }
     static IEnumerable<CheckBox> Items() { return Get<StackPanel>("Rows").Children.Cast<CheckBox>(); }
-    static void Count()
+    static void Count(bool recalculate = true)
     {
         string q = Get<TextBox>("Filter").Text.Trim(); int visible = 0, hidden = 0;
         foreach (var c in Items())
@@ -47,7 +47,9 @@ partial class Savepunkt
         Get<TextBlock>("Hint").Visibility = q.Length == 0 ? Visibility.Visible : Visibility.Hidden;
         Get<TextBlock>("Empty").Visibility = visible == 0 ? Visibility.Visible : Visibility.Hidden;
         Get<TextBlock>("Empty").Text = dirs.Count == 0 ? "Add files or a folder, or drop them here." : "No matches in the list";
-        Get<TextBlock>("Count").Text = visible + " OF " + dirs.Count + " SOURCES     /     " + Selected().Length + " SELECTED" + (hidden > 0 ? "   (" + hidden + " hidden)" : "");
+        var selected = Selected();
+        Get<TextBlock>("Count").Text = visible + " OF " + dirs.Count + " SOURCES     /     " + selected.Length + " SELECTED" + (hidden > 0 ? "   (" + hidden + " hidden)" : "");
+        if (recalculate) RefreshSelectionSize(selected);
     }
     static readonly Queue<CheckBox> pendingSizes = new Queue<CheckBox>();
     static bool calculating;

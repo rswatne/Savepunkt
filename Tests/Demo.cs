@@ -42,7 +42,7 @@ static void Demo(){
  var first=Items().First();Items().Last().Content="Bambu Studio   ·   app profile";
  picks.Set(root+@"\id Software\DOOM",true);SyncRows();
  Get<TextBlock>("PathLabel").Text=@"E:\Game Backups";
- first.Uid="31 MB";Items().ElementAt(1).Uid="105 MB";Items().Last().Uid="4.8 MB";Say("Sample data   ·   Only DOOM is selected.");
+ Get<TextBlock>("SelectedSize").Text="20 MB";first.Uid="31 MB";Items().ElementAt(1).Uid="105 MB";Items().Last().Uid="4.8 MB";Say("Sample data   ·   Only DOOM is selected.");
  var g=Get<Grid>("Main");g.Width=1160;g.Height=800;
  g.Measure(new Size(1160,800));g.Arrange(new Rect(0,0,1160,800));g.UpdateLayout();
  var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1160,800,96,96,System.Windows.Media.PixelFormats.Pbgra32);

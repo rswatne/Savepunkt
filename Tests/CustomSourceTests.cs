@@ -21,9 +21,9 @@ partial class Savepunkt {
   Require(directFiles.Count==2&&Prepare(Selected()).Files.Length==3,"File profile");
   var copy=Copy(path+@"\backup",Selected(),t=>{},true,Prepare(Selected()),new Job()).Split('\n')[1];
   Require(Index(copy).Count==3&&Restore(copy,path+@"\back",Index(copy),"").StartsWith("3 restored"),"Mixed restore");
-  AddSources(new[]{dir});Require(Prepare(Selected()).Files.Length==4,"Overlapping paths");
+  AddSources(new[]{dir});Require(Prepare(Selected()).Files.Length==4,"Overlapping paths"); CheckSelectionTotal();
   picks.Set(dir,false);SyncRows();AddSources(new[]{two});
-  Require(Prepare(Selected()).Files.Length==2&&!Prepare(Selected()).Files.Contains(one),"Reselect one file");
+  Require(Prepare(Selected()).Files.Length==2&&!Prepare(Selected()).Files.Contains(one),"Reselect one file"); CheckSelectionTotal(); CheckWheel();
   File.Move(two,two+".moved");Directory.CreateDirectory(two);File.WriteAllText(two+@"\never.txt","private");
   plan=Prepare(Selected());Require(plan.Errors.Count>0&&plan.Files.Length==1,"Missing file stays a file");
  }

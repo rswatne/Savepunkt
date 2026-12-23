@@ -101,7 +101,9 @@ partial class Savepunkt
         try
         {
             Say("Calculating selection and size…");
+            if (sizing != null) sizing.Cancel();
             plan = await Task.Run(() => Prepare(src));
+            ShowSelectionSize(plan);
             foreach (var c in Items().Where(Active))
             {
                 if (specialRoots.Contains((string)c.Tag) && openTrees.ContainsKey(c)) Details(c); if (projectRoots.Contains((string)c.Tag))

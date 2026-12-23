@@ -6,9 +6,9 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.3.2-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.3.4-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.3.2-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.3.4-dark.png)
 
 ## GTA VI · VODKA
 
@@ -109,7 +109,7 @@ Open Savepunkt.csproj in Visual Studio 2022 with the .NET desktop workload, or u
 ~~~powershell
 .\build.ps1                  # Incremental build to bin/Release/net48/Savepunkt.exe
 .\test.ps1                   # Regression suite on a local NTFS drive
-.\test.ps1 -Visual           # Also compare both demo images against 1.3.2
+.\test.ps1 -Visual           # Also compare both demo images against 1.3.4
 .\package.ps1 -PortableOnly  # Rebuild only the portable ZIP
 .\package.ps1                # Full distribution, requires Inno Setup 6
 .\release.ps1                # Verify local distribution hashes without publishing
@@ -129,7 +129,7 @@ Profiles and history are stored under %LOCALAPPDATA%\Savepunkt. Windows dialogs,
 
 Use Dark mode above Settings in the sidebar. The app starts in light mode and saves the selected appearance locally.
 
-Size shows all files in the folder after profile filters. Click SIZE to refresh. An asterisk means incomplete size and N/A means unavailable. Preview shows the selected files only.
+The selection total counts each selected file path once after exclusions, including selections hidden by search. Each row shows the full source size after profile filters. Scroll over expanded files to browse them. At either edge, scrolling continues through Backup Sources. Click SIZE to refresh. An asterisk means incomplete size and N/A means unavailable. Preview shows the selected files only.
 
 ## Save Detector
 

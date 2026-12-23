@@ -2,6 +2,8 @@
 
 ## 1.3.4
 
+- Fixed mouse wheel scrolling over expanded files in Backup Sources.
+- Added a live total for selected files and folders, counting overlapping paths once.
 - Added a startup notice for newer stable GitHub releases with View release and Later actions.
 - Added manual update checks and a persistent startup preference to Settings. Dashboard checks remain available.
 

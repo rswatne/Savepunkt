@@ -34,20 +34,22 @@ partial class Savepunkt
             }
             return false;
         }
-        public Plan Scan()
+        public Plan Scan(System.Threading.CancellationToken token = default(System.Threading.CancellationToken))
         {
             var plan = new Plan { Roots = Roots };
             if (Roots.Any(x => Profile.Filters.Keys.Any(y => Under(y, x) && !CI.Equals(x, y)))) throw new IOException("Deselect the parent of a filtered source.");
             foreach (string root in Roots)
             {
+                token.ThrowIfCancellationRequested();
                 if (LinkedParent(root) || (Singles.Contains(root) ? !File.Exists(root) : !Directory.Exists(root))) { plan.Errors.Add(root); continue; }
                 string[] fixedPaths; IEnumerable<string> files;
                 if (Singles.Contains(root)) files = new[] { root };
                 else if (Profile.Filters.TryGetValue(root, out fixedPaths) && !(Profile.ProjectRoots ?? new string[0]).Contains(root, CI) && !(Profile.SpecialRoots ?? new string[0]).Contains(root, CI)) files = fixedPaths;
-                else files = Walk(root, plan.Errors, false);
+                else files = Walk(root, plan.Errors, false, token);
                 foreach (string f in files)
                 {
-                    if (!Includes(f) || plan.Lengths.ContainsKey(f)) continue;
+                    token.ThrowIfCancellationRequested();
+                    if (plan.Lengths.ContainsKey(f) || !Includes(f)) continue;
                     try
                     {
                         if (Link(f) || LinkedParent(Path.GetDirectoryName(f))) throw new IOException();

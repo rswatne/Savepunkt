@@ -16,14 +16,14 @@ partial class Savepunkt
     static List<string> dirs = new List<string>();
     static void Setup()
     {
-        Get<Button>("RefreshSizes").Click += (s, e) => { foreach (var c in Items()) QueueSize(c); };
+        Get<Button>("RefreshSizes").Click += (s, e) => { foreach (var c in Items()) QueueSize(c); RefreshSelectionSize(Selected()); };
 
         Get<Button>("Library").Click += (s, e) => Library();
         Get<Button>("Profiles").Click += (s, e) => Profiles();
         Get<Button>("Personal").Click += (s, e) => Personal();
         Get<Button>("Overview").Click += (s, e) => Dashboard();
         Get<Button>("History").Click += (s, e) => Overview(true);
-        Get<TextBox>("Filter").TextChanged += (s, e) => Count();
+        Get<TextBox>("Filter").TextChanged += (s, e) => Count(false);
         Get<Button>("Preview").Click += (s, e) => Preview();
         Get<Button>("All").Click += (s, e) => { foreach (var c in Items().Where(x => x.Visibility == Visibility.Visible)) picks.Set((string)c.Tag, true); SyncRows(); };
         Get<Button>("None").Click += (s, e) => { picks.rules.Clear(); SyncRows(); };

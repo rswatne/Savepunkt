@@ -19,19 +19,20 @@ partial class Savepunkt
 
     static bool Under(string a, string b) { return (a.TrimEnd('\\') + "\\").StartsWith(b.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase); }
     static bool Link(string p) { return (File.GetAttributes(p) & FileAttributes.ReparsePoint) != 0; }
-    static IEnumerable<string> Walk(string p, List<string> errors, bool scan)
+    static IEnumerable<string> Walk(string p, List<string> errors, bool scan, System.Threading.CancellationToken token = default(System.Threading.CancellationToken))
     {
         string[] entries;
         try { if (Link(p)) { errors.Add(p + " (link)"); yield break; } entries = Directory.GetFileSystemEntries(p); }
         catch (Exception e) { errors.Add(p + " " + e.Message); yield break; }
         foreach (var f in entries)
         {
+            token.ThrowIfCancellationRequested();
             bool dir;
             try { if (Link(f)) { errors.Add(f + " (link)"); continue; } dir = Directory.Exists(f); }
             catch (Exception e) { errors.Add(f + " " + e.Message); continue; }
             if (!dir) { yield return f; continue; }
             if (scan && new[] { "cache", "temp", "code cache", "gpucache", "node_modules", "crashdumps", "webcache" }.Contains(Path.GetFileName(f).ToLowerInvariant())) continue;
-            foreach (var x in Walk(f, errors, scan)) yield return x;
+            foreach (var x in Walk(f, errors, scan, token)) yield return x;
         }
     }
     static long Free(string path)

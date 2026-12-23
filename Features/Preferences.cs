@@ -68,6 +68,7 @@ partial class Savepunkt
                 if (previous.Frequency == "At sign-in" || f == "At sign-in") LoginOption(f == "At sign-in");
             }
             catch { prefs = previous; SaveOptions(); throw; }
+            if (previous.Exclude != prefs.Exclude) RefreshSelectionSize(Selected());
             scheduleStatus = ""; d.DialogResult = true;
         }, true); d.ShowDialog();
     }
