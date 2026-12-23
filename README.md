@@ -113,7 +113,12 @@ Settings includes a Support Savepunkt card. Donate with PayPal opens an external
 
 ## Setup and standalone editions
 
-Choose Setup for a per-user Windows installation with a Start menu shortcut and optional desktop shortcut. Use the same installation directory for upgrades. Uninstall through Windows Settings. User profiles, history and backups stay in place. The standalone EXE uses the same local data. If you move from standalone to installed and use sign-in scheduling, save that schedule again to register the installed path.
+On first installation, Setup offers two choices.
+
+- **Install for all users (recommended)** installs in `Program Files\Savepunkt` and requires administrator approval.
+- **Install for me only** uses `%LOCALAPPDATA%\Programs\Savepunkt` for the current Windows account.
+
+Start menu and optional desktop shortcuts follow the installation choice. Settings and profiles remain separate for each Windows account under `%LOCALAPPDATA%\Savepunkt`. Updates reuse the existing installation mode and folder. All-user updates may request Windows administrator approval. To switch modes, uninstall the previous copy first and run Setup again. Uninstall through Windows Settings. User profiles, history and backups stay in place. The standalone EXE uses the same local data. If you move from standalone to installed and use sign-in scheduling, save that schedule again to register the installed path.
 
 For USB use, extract the complete portable ZIP. It contains the same EXE, the license and an empty Data/Savepunkt.portable marker. Keep that folder separate from the installed copy. All editions require Windows 10 or 11 and .NET Framework 4.8.
 

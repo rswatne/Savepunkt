@@ -2,6 +2,7 @@
 
 ## 1.4.0
 
+- Offer all-user installation in Program Files by default or current-user installation in local AppData. Preserve the installation mode and folder on upgrade.
 - Added Live Backup, configurable quiet periods and warnings about missing, empty or significantly smaller saves.
 - Added named snapshots, per-profile cleanup with confirmation, multiple destinations and local cloud sync folder support.
 - Added a game launcher with verified pre-launch backups, exit rules and local Steam cover matching.

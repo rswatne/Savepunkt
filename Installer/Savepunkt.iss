@@ -8,9 +8,12 @@ AppName=Savepunkt
 AppVersion={#Version}
 VersionInfoVersion={#AppVersion}
 AppPublisher=Savepunkt
-DefaultDirName={localappdata}\Programs\Savepunkt
+DefaultDirName={code:InstallRoot}\Savepunkt
 DefaultGroupName=Savepunkt
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
+PrivilegesRequiredOverridesAllowed=dialog
+UsePreviousPrivileges=yes
+UsePreviousAppDir=yes
 DisableProgramGroupPage=yes
 DisableDirPage=no
 MinVersion=10.0
@@ -31,12 +34,21 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 Source: "..\bin\Release\net48\Savepunkt.exe"; DestDir: "{app}"
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "Savepunkt-LICENSE.txt"; Flags: ignoreversion
 [Icons]
-Name: "{userprograms}\Savepunkt"; Filename: "{app}\Savepunkt.exe"
-Name: "{userdesktop}\Savepunkt"; Filename: "{app}\Savepunkt.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Savepunkt"; Filename: "{app}\Savepunkt.exe"
+Name: "{autodesktop}\Savepunkt"; Filename: "{app}\Savepunkt.exe"; Tasks: desktopicon
 [Run]
 Filename: "{app}\Savepunkt.exe"; Description: "Launch Savepunkt"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\Savepunkt.exe"; Flags: nowait skipifnotsilent; Check: IsAppUpdate
+Filename: "{app}\Savepunkt.exe"; Flags: nowait runasoriginaluser skipifnotsilent; Check: IsAppUpdate
 [Code]
+function InstallRoot(Param: String): String;
+begin
+  if not IsAdminInstallMode then
+    Result := ExpandConstant('{userpf}')
+  else if IsWin64 then
+    Result := ExpandConstant('{commonpf64}')
+  else
+    Result := ExpandConstant('{commonpf32}');
+end;
 function IsAppUpdate(): Boolean;
 begin
   Result := ExpandConstant('{param:SAVEUPDATE|0}') = '1';
