@@ -209,6 +209,7 @@ partial class Savepunkt {
  static string SelectionId(string exclusions,bool smart){
   var profile=CurrentProfile(activeName);
   var data=Json().Serialize(new{profile.Target,Paths=profile.Paths.OrderBy(x=>x,CI),Rules=profile.Rules.OrderBy(x=>x.Key,CI).Select(x=>new{x.Key,x.Value}),Filters=profile.Filters.OrderBy(x=>x.Key,CI).Select(x=>new{x.Key,Files=x.Value.OrderBy(y=>y,CI)}),Projects=profile.ProjectRoots.OrderBy(x=>x,CI),Special=profile.SpecialRoots.OrderBy(x=>x,CI),exclusions,smart});
+  if(profile.DirectFiles.Length>0)data+=Json().Serialize(profile.DirectFiles.OrderBy(x=>x,CI));
   using(var stream=new MemoryStream(System.Text.Encoding.UTF8.GetBytes(data)))return Hash(stream);
  }
  static bool Due(Options o,DateTime now,bool login){
@@ -281,8 +282,8 @@ partial class Savepunkt {
    if((f=="Daily"||f=="Weekly")&&!TimeSpan.TryParseExact(hour.Text,@"hh\:mm",null,out when))throw new Exception("Use 24-hour time, for example 18:30.");
    Patterns(exclusions.Text);
    if(f!="Off"){
-    if(Selected().Length==0||!Directory.Exists(dest))throw new Exception("Select folders and an available destination first.");
-    if(MessageBox.Show(d,"Allow unattended backups of "+Selected().Length+" selected folders to\n"+dest+"\n\n"+hint.Text+"\nReview your selection in Preview first. Continue?","Confirm schedule",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+    if(Selected().Length==0||!Directory.Exists(dest))throw new Exception("Select sources and an available destination first.");
+    if(MessageBox.Show(d,"Allow unattended backups of "+Selected().Length+" selected sources to\n"+dest+"\n\n"+hint.Text+"\nReview your selection in Preview first. Continue?","Confirm schedule",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
    }
    var previous=prefs;
    prefs=new Options{Smart=smart.IsChecked==true,Tray=minimize.IsChecked==true,Updates=updates.IsChecked==true,Exclude=exclusions.Text,Time=hour.Text,Weekday=day.SelectedIndex,Frequency=f,Last=previous.Last,Keep=previous.Keep};
@@ -300,13 +301,13 @@ partial class Savepunkt {
  static string ReleaseText(string json){
   var fields=Json().Deserialize<Dictionary<string,object>>(json);Version next;
   if(!Version.TryParse(Convert.ToString(fields["tag_name"]).TrimStart('v','V'),out next))throw new FormatException();
-  return next>new Version("1.1.0")?"New release available   ·   "+next:"Up to date   ·   1.1.0";
+  return next>new Version("1.2.0")?"New release available   ·   "+next:"Up to date   ·   1.2.0";
  }
  static async Task CheckRelease(){
   UpdateStatus="Checking GitHub…";
   try{
    using(var http=new System.Net.Http.HttpClient()){
-    http.Timeout=TimeSpan.FromSeconds(12);http.DefaultRequestHeaders.UserAgent.ParseAdd("Savepunkt/1.1.0");
+    http.Timeout=TimeSpan.FromSeconds(12);http.DefaultRequestHeaders.UserAgent.ParseAdd("Savepunkt/1.2.0");
     UpdateStatus=ReleaseText(await http.GetStringAsync("https://api.github.com/repos/rswatne/Savepunkt/releases/latest"));
    }
   }catch{UpdateStatus="No public result. Check Releases in a signed-in browser.";}
@@ -315,7 +316,7 @@ partial class Savepunkt {
  static void ShowMain(){w.Show();w.WindowState=WindowState.Normal;w.Activate();if(tray!=null)tray.Visible=false;}
  static void Desktop(string[] args){
   ReadOptions();atLogin=args.Contains("--scheduled");if(portable){prefs.Frequency="Off";prefs.Updates=false;}
-  tray=new F.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location),Text="Savepunkt 1.1.0"};
+  tray=new F.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location),Text="Savepunkt 1.2.0"};
   var menu=new F.ContextMenuStrip();
   menu.Items.Add("Open Savepunkt",null,(s,e)=>ShowMain());
   menu.Items.Add("Preview backup",null,(s,e)=>{ShowMain();if(!occupied&&Get<Grid>("Main").IsEnabled)Preview();});
@@ -407,7 +408,7 @@ partial class Savepunkt {
  static Window BuildDashboard(){
   StackPanel b,a;var d=Sheet("Dashboard",out b,out a);d.Height=Math.Min(SystemParameters.WorkArea.Height,730);
   var cards=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};b.Children.Add(cards);
-  foreach(var item in new[]{new[]{"Selected folders",Selected().Length.ToString()},new[]{"Free space",Free(dest)<0?"Unavailable":SizeText(Free(dest))},new[]{"Schedule",prefs.Frequency}}){
+  foreach(var item in new[]{new[]{"Selected sources",Selected().Length.ToString()},new[]{"Free space",Free(dest)<0?"Unavailable":SizeText(Free(dest))},new[]{"Schedule",prefs.Frequency}}){
    var panel=new StackPanel();Note(panel,item[0]);Note(panel,item[1],true);
    cards.Children.Add(new Border{Child=panel,Padding=new Thickness(10),Margin=new Thickness(3),CornerRadius=new CornerRadius(14),Background=Paint("E3E6FE")});
   }
@@ -426,7 +427,7 @@ partial class Savepunkt {
   Note(b,"Automation and filters",true);
   Note(b,(prefs.Smart?"Smart Backup":"Full copies")+"   ·   "+Patterns(prefs.Exclude).Length+" exclusion rules");
   Act(b,"Backup options",()=>{var old=prefs;Preferences(d);if(old!=prefs){d.Close();w.Dispatcher.BeginInvoke(new Action(Dashboard));}});
-  Note(b,"Savepunkt 1.1.0",true);
+  Note(b,"Savepunkt 1.2.0",true);
   var status=Note(b,UpdateStatus);var actions=new WrapPanel();b.Children.Add(actions);
   var check=Act(actions,"Check for updates",()=>{});
   check.Click+=async(s,e)=>{check.IsEnabled=false;status.Text="Checking…";await CheckRelease();status.Text=UpdateStatus;check.IsEnabled=true;};

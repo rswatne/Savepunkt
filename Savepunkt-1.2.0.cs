@@ -11,9 +11,9 @@ using F=System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Savepunkt")]
 [assembly: System.Reflection.AssemblyProduct("Savepunkt")]
 [assembly: System.Reflection.AssemblyDescription("Backup and restore for Windows")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.2.0")]
 partial class Savepunkt {
 static Dictionary<string,string> titles=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
 static string Resource(string key){
@@ -146,7 +146,7 @@ class Detector{
  view=Sheet("Save Detector",out body,out actions);view.Width=Math.Min(920,SystemParameters.WorkArea.Width);view.Height=Math.Min(840,SystemParameters.WorkArea.Height);
  var toolbar=new WrapPanel();body.Children.Add(toolbar);
  plus=Act(toolbar,"＋ Watch folder",()=>{var p=Pick();if(p!=null)Include(p);});
- useSelected=Act(toolbar,"Use selected folders",()=>{foreach(var path in Selected())Include(path);});
+ useSelected=Act(toolbar,"Use selected folders",()=>{foreach(var path in Selected().Where(x=>!directFiles.Contains(x)))Include(path);});
  folders=new StackPanel();body.Children.Add(folders);
  Note(body,"Watch multiple folders and their subfolders. Start monitoring, save in your game, then stop to review the changes.");
  smart=Option("Hide logs, caches and temporary files",true);
@@ -157,7 +157,7 @@ class Detector{
  games=new ComboBox{MinHeight=32,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(2,4,8,4),MaxDropDownHeight=240};
  line.Children.Add(games);
  auto=Option("Back up the current selection once when the selected game exits",false);
- processInfo=Note(body,Selected().Length+(Selected().Length==1?" selected source folder   ·   ":" selected source folders   ·   ")+(dest??"No backup destination selected"));
+ processInfo=Note(body,Selected().Length+(Selected().Length==1?" selected source   ·   ":" selected sources   ·   ")+(dest??"No backup destination selected"));
  status=Note(body,"Ready",true);
  results=new ListBox{Height=210,Background=Paint("F4F7FF"),Foreground=Paint("19243F"),BorderThickness=new Thickness(0),SelectionMode=SelectionMode.Multiple};
  ScrollViewer.SetHorizontalScrollBarVisibility(results,ScrollBarVisibility.Disabled);body.Children.Add(results);
@@ -367,7 +367,7 @@ static Dictionary<string,string> Index(string root){
  var files=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
  foreach(var line in File.ReadLines(Path.Combine(root,"Savepunkt.tsv"))){
  var a=line.Split('\t');
- if(a.Length!=2||a[1].Length<4||a[1][1]!='\\'||!char.IsLetter(a[1][0])||a[1].Contains(":")||a[1].Contains("/")||a[1].Split('\\').Any(x=>x==""||x.EndsWith(".")||x.EndsWith(" "))||Convert.FromBase64String(a[0]).Length!=32)throw new Exception("Invalid backup index.");
+ if(a.Length!=2||a[1].Length<3||a[1][1]!='\\'||!char.IsLetter(a[1][0])||a[1].Contains(":")||a[1].Contains("/")||a[1].Split('\\').Any(x=>x==""||x.EndsWith(".")||x.EndsWith(" "))||Convert.FromBase64String(a[0]).Length!=32)throw new Exception("Invalid backup index.");
  files.Add(a[1],a[0]);
  }
  return files;
@@ -593,6 +593,7 @@ static void SyncRows(){
 }
 static IEnumerable<string> RawFiles(string p,List<string> log){
  string[] match;
+ if(directFiles.Contains(p))return new[]{p};
  if(filters.TryGetValue(p,out match))return match;
  return Walk(p,log,false);
 }
@@ -1055,7 +1056,7 @@ const string SettingsUI=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006
 <TextBlock Name='DonationHint' TextWrapping='Wrap' Margin='0,5,0,0' Foreground='{DynamicResource tone425279}'>Opens PayPal in your default browser.</TextBlock></StackPanel></DockPanel></Border>
 <Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' Margin='0,12,0,0'>
 <Expander Header='About Savepunkt' Name='AboutSection' Foreground='{DynamicResource tone19243F}' FontWeight='SemiBold'><StackPanel Margin='6,12,0,0'>
-<TextBlock>Savepunkt 1.1.0</TextBlock>
+<TextBlock>Savepunkt 1.2.0</TextBlock>
 <Expander Name='Licenses' Header='Third-party licenses' Foreground='{DynamicResource tone403798}' Margin='0,12,0,0'><StackPanel Margin='0,10,0,0'>
 <TextBlock Foreground='{DynamicResource tone19243F}'>Ludusavi Manifest · MIT</TextBlock>
 <TextBlock FontWeight='Normal' Foreground='{DynamicResource tone425279}' TextWrapping='Wrap' Margin='0,4,0,8'>Local game database excerpt based on PCGamingWiki data.&#10;https://github.com/mtkennerly/ludusavi-manifest</TextBlock>
@@ -1095,7 +1096,7 @@ static void TestFrame(){TestSettings();
  var grid=Get<Grid>("Main");
  foreach(var width in new[]{960,1160}){
  grid.Measure(new Size(width,620));grid.Arrange(new Rect(0,0,width,620));grid.UpdateLayout();
- foreach(var name in new[]{"Special","Personal","Overview","History","Profiles","Apps","Start","Fast","Scan","Extra","Sort","Watch","Reinstall","Preview","Target","Db","Custom","Recover","Settings"}){
+ foreach(var name in new[]{"Special","Personal","Overview","History","Profiles","Apps","Start","Fast","Scan","Extra","AddFiles","Sort","Watch","Reinstall","Preview","Target","Db","Custom","Recover","Settings"}){
  var b=Get<Button>(name);if(b.ActualWidth<45||b.ActualHeight<20)throw new Exception("Layout "+name);
  }
  }
@@ -1202,17 +1203,17 @@ static string Copy(string target,string[] src,Action<string> status,bool fromUI=
 }
 static void Add(string p,bool selected){
  #if !DEMO
- if(!loading&&!Directory.Exists(p))return;
+ if(!loading&&!Available(p))return;
 #endif
  if(dirs.Any(x=>string.Equals(x,p,StringComparison.OrdinalIgnoreCase)))return;
  if(p.Length<=3||p[1]!=':'){MessageBox.Show("Select a subfolder on a local drive.");return;}
  dirs.Add(p);if(selected)picks.Set(p,true);
- var label=Label(p);
+ var label=directFiles.Contains(p)?Path.GetFileName(p):Label(p);
  var colors=new[]{"#E3DCFF","#C4EFE9","#D1E6FF","#FFE2C6"};
  var inks=new[]{"#6146C4","#00695F","#2359B2","#994608"};
  int idx=(dirs.Count-1)%4;var bc=new System.Windows.Media.BrushConverter();
  var c=new CheckBox{Tag=p,Content=label,Uid="…",ToolTip=p,IsChecked=picks.State(p),Background=(System.Windows.Media.Brush)bc.ConvertFromString(colors[idx]),Foreground=(System.Windows.Media.Brush)bc.ConvertFromString(inks[idx])};
- c.SetResourceReference(CheckBox.BackgroundProperty,"tone"+colors[idx].Substring(1));c.SetResourceReference(CheckBox.ForegroundProperty,"tone"+inks[idx].Substring(1));c.Loaded+=(s,e)=>Cover(c);
+ c.SetResourceReference(CheckBox.BackgroundProperty,"tone"+colors[idx].Substring(1));c.SetResourceReference(CheckBox.ForegroundProperty,"tone"+inks[idx].Substring(1));c.Loaded+=(s,e)=>{if(directFiles.Contains(p)){((Button)c.Template.FindName("Expand",c)).Visibility=Visibility.Collapsed;((System.Windows.Shapes.Path)c.Template.FindName("SourceGlyph",c)).Data=System.Windows.Media.Geometry.Parse("M4,1 H14 L20,7 V22 H4 Z M14,1 V7 H20 M8,12 H16 M8,16 H16");}else Cover(c);};
  c.Click+=(s,e)=>{if(e.OriginalSource==c){picks.Set(p,c.IsChecked==true);SyncRows();}else if(e.OriginalSource==c.Template.FindName("Expand",c)){e.Handled=true;Details(c);}};Get<StackPanel>("Rows").Children.Add(c);QueueSize(c);if(!loading)Count();
 }
 static bool Active(CheckBox c){
@@ -1231,8 +1232,8 @@ static void Count(){
  }
  Get<TextBlock>("Hint").Visibility=q.Length==0?Visibility.Visible:Visibility.Hidden;
  Get<TextBlock>("Empty").Visibility=visible==0?Visibility.Visible:Visibility.Hidden;
- Get<TextBlock>("Empty").Text=dirs.Count==0?"Run Quick scan or add a folder to get started.":"No matches in the list";
- Get<TextBlock>("Count").Text=visible+" OF "+dirs.Count+" FOLDERS     /     "+Selected().Length+" SELECTED"+(hidden>0?"   ("+hidden+" hidden)":"");
+ Get<TextBlock>("Empty").Text=dirs.Count==0?"Add files or a folder, or drop them here.":"No matches in the list";
+ Get<TextBlock>("Count").Text=visible+" OF "+dirs.Count+" SOURCES     /     "+Selected().Length+" SELECTED"+(hidden>0?"   ("+hidden+" hidden)":"");
 }
 static readonly Queue<CheckBox> pendingSizes=new Queue<CheckBox>();
 static bool calculating;
@@ -1243,6 +1244,7 @@ static void QueueSize(CheckBox row){
  calculating=true;
  w.Dispatcher.BeginInvoke(new Action(ReadSizes),System.Windows.Threading.DispatcherPriority.Background);
 }
+static string MeasureSingle(string path){try{return Link(path)||LinkedParent(Path.GetDirectoryName(path))?"N/A":SizeText(new FileInfo(path).Length);}catch{return "N/A";}}
 static string MeasureFolder(string path,string[] files){
  try{
  if(!Directory.Exists(path)||LinkedParent(path))return "N/A";
@@ -1260,7 +1262,7 @@ static async void ReadSizes(){
  try{
  while(pendingSizes.Count>0){
  var c=pendingSizes.Dequeue();string path=(string)c.Tag;string[] files;filters.TryGetValue(path,out files);
- var value=await Task.Run(()=>MeasureFolder(path,files));
+ bool single=directFiles.Contains(path);var value=await Task.Run(()=>single?MeasureSingle(path):MeasureFolder(path,files));
  if(!pendingSizes.Contains(c)&&Get<StackPanel>("Rows").Children.Contains(c)&&c.Uid=="…")c.Uid=value;
  }
  }finally{calculating=false;}
@@ -1297,7 +1299,7 @@ static string activeName="Last selection";
 static System.Web.Script.Serialization.JavaScriptSerializer Json(){return new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=64000000};}
 public class Profile{
  public string Name,Target;
- public string[] Paths,ProjectRoots,SpecialRoots;
+ public string[] Paths,ProjectRoots,SpecialRoots,DirectFiles;
  public Dictionary<string,bool> Rules;
  public Dictionary<string,string[]> Filters;
  public Dictionary<string,string> Labels;
@@ -1406,7 +1408,7 @@ static void CheckStorage(){
 }
 static void SaveProfile(string name,string file){WriteLocal(file,Json().Serialize(CurrentProfile(name)));}
 static Profile CurrentProfile(string name){
- var p=new Profile{Name=name,Target=dest,ProjectRoots=projectRoots.ToArray(),SpecialRoots=specialRoots.ToArray(),Paths=dirs.ToArray(),Rules=picks.rules,Filters=filters,Labels=Items().ToDictionary(c=>(string)c.Tag,c=>c.Content.ToString())};
+ var p=new Profile{Name=name,Target=dest,ProjectRoots=projectRoots.ToArray(),SpecialRoots=specialRoots.ToArray(),Paths=dirs.ToArray(),DirectFiles=directFiles.ToArray(),Rules=picks.rules,Filters=filters,Labels=Items().ToDictionary(c=>(string)c.Tag,c=>c.Content.ToString())};
  return p;
 }
 static void Remember(){try{SaveProfile(activeName,"session.json");}catch(Exception ex){Say("Could not save selection. "+ex.Message);}}
@@ -1415,7 +1417,7 @@ static void ApplyProfile(string file){
  if(p==null||p.Paths==null||p.Rules==null||p.Filters==null||p.Labels==null||p.Paths.Any(x=>x.Length<4||x[1]!=':'||Path.GetFullPath(x)!=x)||p.Filters.Any(kv=>kv.Value.Any(f=>!Under(Path.GetFullPath(f),kv.Key)||f!=Path.GetFullPath(f))))throw new Exception("Invalid profile.");
  loading=true;
  try{
- Get<TextBox>("Filter").Clear();Get<StackPanel>("Rows").Children.Clear();dirs.Clear();pendingSizes.Clear();openTrees.Clear();
+ Get<TextBox>("Filter").Clear();Get<StackPanel>("Rows").Children.Clear();dirs.Clear();directFiles=new HashSet<string>((p.DirectFiles??new string[0]).Where(x=>p.Paths.Contains(x,CI)),CI);pendingSizes.Clear();openTrees.Clear();
  picks=new Picks();foreach(var rule in p.Rules)picks.rules[rule.Key]=rule.Value;
  filters=new Dictionary<string,string[]>(p.Filters,StringComparer.OrdinalIgnoreCase);
  specialRoots=new HashSet<string>(p.SpecialRoots??new string[0],StringComparer.OrdinalIgnoreCase);projectRoots=new HashSet<string>(p.ProjectRoots??new string[0],StringComparer.OrdinalIgnoreCase);activeName=p.Name=="Siste utvalg"?"Last selection":p.Name;dest=p.Target;ShowTarget();
@@ -1426,7 +1428,7 @@ static void ApplyProfile(string file){
  if(label.StartsWith("CAD og 3D"))label="CAD and 3D";
  if(label.StartsWith("Spill-ID "))label=Label(path);
  row.Content=label;}
- if(!Directory.Exists(path)){missing++;row.Content=label+"  ·  unavailable";}
+ if(!Available(path)){missing++;row.Content=label+"  ·  unavailable";}
  }
  Say(activeName+"   ·   "+missing+" unavailable folders. Refresh the app selection for new profile files.");
  }finally{loading=false;Count();}
@@ -1463,7 +1465,7 @@ static void Profiles(){
  var files=Saved();if(files.Length==0)Note(b,"No named profiles yet. Your last selection is saved when you close the app.");
  foreach(var file in files)try{
  var p=Json().Deserialize<Profile>(File.ReadAllText(file));
- Act(b,p.Name+"    ·    "+p.Paths.Length+" folders in list    ·    "+File.GetLastWriteTime(file).ToString("dd.MM.yyyy HH:mm"),()=>{
+ Act(b,p.Name+"    ·    "+p.Paths.Length+" sources in list    ·    "+File.GetLastWriteTime(file).ToString("dd.MM.yyyy HH:mm"),()=>{
  if(MessageBox.Show("Replace the current selection with "+p.Name+"?","Load profile",MessageBoxButton.OKCancel)==MessageBoxResult.OK){ApplyProfile(file);d.Close();}
  });
  }catch{Note(b,"Could not read "+Path.GetFileName(file));}
@@ -1481,7 +1483,7 @@ static void Record(string root,string result,long bytes){
 static void Overview(bool history){
  StackPanel b,a;var d=Sheet(history?"History":"Overview",out b,out a);
  if(!history){
- Note(b,activeName,true);Note(b,Selected().Length+" active folders out of "+dirs.Count+" listed   ·   "+Saved().Length+" saved profiles");
+ Note(b,activeName,true);Note(b,Selected().Length+" active sources out of "+dirs.Count+" listed   ·   "+Saved().Length+" saved profiles");
  Note(b,"Destination",true);Note(b,dest??"Not selected");
  if(dest!=null)Note(b,Space(dest));
  Act(b,"Preview selection",()=>{d.Close();Preview();},true);
@@ -1547,7 +1549,7 @@ static Plan Prepare(string[] src){
  if(src.Any(x=>filters.Keys.Any(y=>Under(y,x)&&!string.Equals(x,y,StringComparison.OrdinalIgnoreCase))))throw new Exception("A folder contains a filtered selection. Deselect its parent or load another profile.");
  foreach(var p in src){
  long size=0;
- if(!Directory.Exists(p)||LinkedParent(p)){plan.Errors.Add("Unavailable or linked folder · "+p);continue;}
+ if(!Available(p)||LinkedParent(p)){plan.Errors.Add("Unavailable or linked folder · "+p);continue;}
  if(projectRoots.Contains(p))filters[p]=Projects(p,plan.Errors);if(specialRoots.Contains(p))filters[p]=AlternativeFiles(p,plan.Errors);
  foreach(var file in Sources(p,plan.Errors))try{if(omit.Any(rule=>rule.IsMatch(file)))continue;
  if(LinkedParent(Path.GetDirectoryName(file))||Link(file))throw new Exception("Link");
@@ -1591,7 +1593,7 @@ static bool PreviewDialog(Plan plan){
  StackPanel b,a;var d=Sheet("Backup preview",out b,out a);
  d.Height=705;
  var cards=new System.Windows.Controls.Primitives.UniformGrid{Columns=3,Margin=new Thickness(0,0,0,10)};b.Children.Add(cards);
- foreach(var pair in new[]{new[]{"Total size",SizeText(plan.Total)},new[]{"Unique files",plan.Files.Length.ToString("N0")},new[]{"Source folders",plan.Roots.Length.ToString()}}){
+ foreach(var pair in new[]{new[]{"Total size",SizeText(plan.Total)},new[]{"Unique files",plan.Files.Length.ToString("N0")},new[]{"Sources",plan.Roots.Length.ToString()}}){
  var card=new StackPanel();Note(card,pair[0]);Note(card,pair[1],true);
  cards.Children.Add(new Border{CornerRadius=new CornerRadius(14),Margin=new Thickness(3),Padding=new Thickness(9),Background=Paint("E3E6FE"),Child=card});
  }
@@ -1606,7 +1608,7 @@ static bool PreviewDialog(Plan plan){
  var alert=Note(b,plan.Errors.Count+" skipped",true);alert.Foreground=(night?System.Windows.Media.Brushes.LightSalmon:System.Windows.Media.Brushes.DarkRed);
  Note(b,string.Join("\n",plan.Errors.Take(5)));
  }
- var folders=new Expander{Header="Folders and sizes",Margin=new Thickness(0,6,0,8)};
+ var folders=new Expander{Header="Sources and sizes",Margin=new Thickness(0,6,0,8)};
  var detail=new StackPanel();foreach(var kv in plan.Sizes)Note(detail,SizeText(kv.Value)+"   ·   "+kv.Key);folders.Content=detail;b.Children.Add(folders);
  var files=new Expander{Header="All selected files",Margin=new Thickness(0,4,0,8)};
  files.Content=new ListBox{Background=Paint("F4F7FF"),Foreground=Paint("19243F"),ItemsSource=plan.Files,Height=160};b.Children.Add(files);
@@ -1682,7 +1684,7 @@ static void BeginJob(Plan plan){
 static async void Preview(){
  
  var src=Selected();
- if(src.Length==0){Say("Select at least one folder to preview.");return;}
+ if(src.Length==0){Say("Select at least one folder or file to preview.");return;}
  var panel=Get<Grid>("Main");panel.IsEnabled=false;Get<ProgressBar>("Busy").IsIndeterminate=true;
  Plan plan=null;
  try{
@@ -1887,17 +1889,15 @@ if(args.Length==1&&args[0]=="test"){
  Get<Button>("Custom").Click+=(s,e)=>{var path=Pick();if(path!=null&&path.Length>3)Run(new[]{path});};
  Add(home+@"\Saved Games",false);Add(docs+@"\My Games",false);
  Get<Button>("Scan").Click+=(s,e)=>Run(roots);
- Get<Button>("Extra").Click+=(s,e)=>{var p=Pick();if(p==null)return;
- if(filters.ContainsKey(p)){Say("This folder has an active profile filter. Use Applications to refresh the selection.");return;}
- Add(p,true);};
+ SetupSources();
  Get<Button>("Target").Click+=(s,e)=>{var p=Pick();if(p!=null){dest=p;Get<TextBlock>("PathLabel").Text=p;}};
  Get<Button>("Start").Click+=(s,e)=>Preview();
  if(!testing&&File.Exists(Path.Combine(store,"session.json")))try{ApplyProfile(Path.Combine(store,"session.json"));}catch(Exception ex){Say("Could not load your last selection. "+ex.Message);}
  w.Closing+=(s,e)=>{e.Cancel=!Get<Grid>("Main").IsEnabled;if(!e.Cancel&&!testing&&!changingStore)Remember();};
- if(args.Length==1&&args[0]=="test"){w.Measure(new Size(960,760));w.Arrange(new Rect(0,0,960,760));var first=Items().First();first.ApplyTemplate();var exp=(Button)first.Template.FindName("Expand",first);exp.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,exp));if(((StackPanel)first.Template.FindName("Files",first)).Visibility!=Visibility.Visible)throw new Exception("Details");TestFrame();TestNew();ThemeTest();TestSizes();DetectorTest();StorageTest();ScheduleTest();Console.WriteLine("Tests OK");return;} Desktop(args);w.Closed+=(s,e)=>w.Dispatcher.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority.Background);w.Show();System.Windows.Threading.Dispatcher.Run();
+ if(args.Length==1&&args[0]=="test"){w.Measure(new Size(960,760));w.Arrange(new Rect(0,0,960,760));var first=Items().First();first.ApplyTemplate();var exp=(Button)first.Template.FindName("Expand",first);exp.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,exp));if(((StackPanel)first.Template.FindName("Files",first)).Visibility!=Visibility.Visible)throw new Exception("Details");TestFrame();TestNew();ThemeTest();TestSizes();DetectorTest();StorageTest();ScheduleTest();SourceTests();Console.WriteLine("Tests OK");return;} Desktop(args);w.Closed+=(s,e)=>w.Dispatcher.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority.Background);w.Show();System.Windows.Threading.Dispatcher.Run();
 }
 const string FileText=@"
-<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.1.0' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
+<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.2.0' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
 <Window.Resources><Style x:Key='SmallCheck' TargetType='CheckBox'>
 <Setter Property='Cursor' Value='Hand'/>
 <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='CheckBox'>
@@ -1928,9 +1928,9 @@ const string FileText=@"
 <Border Name='Row' Background='Transparent' BorderBrush='{DynamicResource tone235D688D}' BorderThickness='0,0,0,1' Padding='18,11'>
 <StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width='35'/><ColumnDefinition Width='48'/><ColumnDefinition/><ColumnDefinition Width='Auto'/><ColumnDefinition Width='78'/><ColumnDefinition Width='85'/></Grid.ColumnDefinitions>
 <Border Name='Mark' Width='18' Height='18' CornerRadius='5' BorderBrush='{DynamicResource tone7886A3}' BorderThickness='1' HorizontalAlignment='Left'><Path Name='Tick' Data='M3,8 L7,12 L14,4' Stroke='#FFFFFF' StrokeThickness='2' Visibility='Hidden'/></Border>
-<Border Grid.Column='1' Width='35' Height='35' CornerRadius='9' Background='{TemplateBinding Background}' HorizontalAlignment='Left'><Path Data='M1,4 H8 L11,7 H21 V20 H1 Z M1,10 H21' Stroke='{TemplateBinding Foreground}' StrokeThickness='1.5' StrokeLineJoin='Round' HorizontalAlignment='Center' VerticalAlignment='Center'/></Border>
+<Border Grid.Column='1' Width='35' Height='35' CornerRadius='9' Background='{TemplateBinding Background}' HorizontalAlignment='Left'><Path Name='SourceGlyph' Data='M1,4 H8 L11,7 H21 V20 H1 Z M1,10 H21' Stroke='{TemplateBinding Foreground}' StrokeThickness='1.5' StrokeLineJoin='Round' HorizontalAlignment='Center' VerticalAlignment='Center'/></Border>
 <Image Name='Cover' Grid.Column='1' Width='35' Height='39' HorizontalAlignment='Left' Stretch='UniformToFill'/><StackPanel Grid.Column='2' Margin='0,0,15,0'><TextBlock Text='{TemplateBinding Content}' Foreground='{DynamicResource tone162545}' FontSize='15' FontWeight='SemiBold' TextTrimming='CharacterEllipsis'/><TextBlock Text='{TemplateBinding Tag}' Foreground='{DynamicResource tone516080}' FontSize='12' Margin='0,3,0,0' TextTrimming='CharacterEllipsis'/></StackPanel>
-<TextBlock Grid.Column='3' Name='Badge' Foreground='{DynamicResource tone00695F}' FontSize='12' VerticalAlignment='Center'/><TextBlock Grid.Column='4' Name='SizeValue' ToolTip='Folder size after profile filters. * = partial. N/A = unavailable. Preview shows selected files only.' Text='{TemplateBinding Uid}' Foreground='{DynamicResource tone394766}' HorizontalAlignment='Right' VerticalAlignment='Center'/>
+<TextBlock Grid.Column='3' Name='Badge' Foreground='{DynamicResource tone00695F}' FontSize='12' VerticalAlignment='Center'/><TextBlock Grid.Column='4' Name='SizeValue' ToolTip='Source size after profile filters. * = partial. N/A = unavailable. Preview shows selected files only.' Text='{TemplateBinding Uid}' Foreground='{DynamicResource tone394766}' HorizontalAlignment='Right' VerticalAlignment='Center'/>
 <Button Grid.Column='5' Name='Expand' HorizontalAlignment='Right' Margin='0' Padding='10,6' FontSize='12'>Show  ⌄</Button></Grid><StackPanel Name='Files' Visibility='Collapsed' Margin='43,6,0,0' Cursor='Arrow'/></StackPanel></Border>
 <ControlTemplate.Triggers><Trigger Property='IsChecked' Value='{x:Null}'><Setter TargetName='Mark' Property='Background' Value='{DynamicResource tone5F50D4}'/><Setter TargetName='Tick' Property='Data' Value='M3,8 L13,8'/><Setter TargetName='Tick' Property='Visibility' Value='Visible'/></Trigger><Trigger Property='IsChecked' Value='True'><Setter TargetName='Mark' Property='Background' Value='{DynamicResource tone5F50D4}'/><Setter TargetName='Mark' Property='BorderBrush' Value='{DynamicResource tone5F50D4}'/><Setter TargetName='Tick' Property='Visibility' Value='Visible'/><Setter TargetName='Row' Property='Background' Value='{DynamicResource tone739F9EFF}'/></Trigger><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Row' Property='Background' Value='{DynamicResource tone70D3DFFF}'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 <Style x:Key='Nav' TargetType='Button'>
@@ -1996,10 +1996,10 @@ const string FileText=@"
 <DockPanel><Button Name='Target' DockPanel.Dock='Right' Margin='12,0,0,0' Padding='16,9' VerticalAlignment='Center' Foreground='{DynamicResource tone423793}' Background='{DynamicResource toneBEFFFFFF}'>Choose destination</Button>
 <Border Width='42' Height='42' CornerRadius='12' Background='{DynamicResource toneC9C6B8FF}' Margin='0,0,14,0'><TextBlock Foreground='{DynamicResource tone4536A1}' FontFamily='Segoe MDL2 Assets' FontSize='20' HorizontalAlignment='Center' VerticalAlignment='Center' Text='&#xEDA2;'/></Border>
 <StackPanel VerticalAlignment='Center'><TextBlock Foreground='{DynamicResource tone414C70}' FontSize='12'>Backup destination</TextBlock><TextBlock Name='PathLabel' TextTrimming='CharacterEllipsis' FontWeight='SemiBold' Margin='0,3,0,0' FontSize='15'>No destination selected</TextBlock></StackPanel></DockPanel></Border>
-<DockPanel Grid.Row='2' Margin='0,0,0,14'><Button DockPanel.Dock='Right' Name='Extra' Margin='0' Foreground='{DynamicResource tone403798}' Background='{DynamicResource toneB5E0E4FF}'>＋  Add folder</Button><Button DockPanel.Dock='Right' Name='Scan' ToolTip='Scan AppData and document folders'>Deep scan</Button><Button DockPanel.Dock='Right' Name='Fast' ToolTip='Scan known save locations'>Quick scan</Button><TextBlock VerticalAlignment='Center' FontWeight='SemiBold' FontSize='19'>Games and apps</TextBlock></DockPanel>
+<DockPanel Grid.Row='2' Margin='0,0,0,14'><Button DockPanel.Dock='Right' Name='AddFiles' Margin='7,0,0,0' Padding='12,9' Foreground='{DynamicResource tone403798}' Background='{DynamicResource toneB5E0E4FF}' ToolTip='Select one or more files with Ctrl or Shift'>＋ Add files</Button><Button DockPanel.Dock='Right' Padding='12,9' Name='Extra' Margin='0' Foreground='{DynamicResource tone403798}' Background='{DynamicResource toneB5E0E4FF}'>＋ Add folder</Button><Button DockPanel.Dock='Right' Name='Scan' ToolTip='Scan AppData and document folders'>Deep scan</Button><Button DockPanel.Dock='Right' Name='Fast' ToolTip='Scan known save locations'>Quick scan</Button><TextBlock VerticalAlignment='Center' FontWeight='SemiBold' FontSize='19'>Backup sources</TextBlock></DockPanel>
 <Border Grid.Row='3' CornerRadius='19' Background='{DynamicResource toneA6FFFFFF}' BorderBrush='{DynamicResource toneBDFFFFFF}' BorderThickness='1'>
 <DockPanel><DockPanel DockPanel.Dock='Top' Margin='14,13'><Button DockPanel.Dock='Right' Name='None' Margin='0' Padding='11,8' Foreground='{DynamicResource tone514296}' Background='{DynamicResource tone70FFFFFF}'>Clear selection</Button><Button DockPanel.Dock='Right' Name='All' Padding='11,8'>Select all visible</Button><Button DockPanel.Dock='Right' Name='Sort' Padding='11,8'>Sort A–Z</Button>
-<Border CornerRadius='18' Background='{DynamicResource toneB3FFFFFF}' BorderBrush='{DynamicResource tone457583AE}' BorderThickness='1' Padding='12,7' Margin='0,0,16,0'><DockPanel><TextBlock Foreground='{DynamicResource tone536587}' FontFamily='Segoe MDL2 Assets' VerticalAlignment='Center' Text='&#xE721;'/><Grid Margin='10,0,0,0'><TextBlock Name='Hint' Foreground='{DynamicResource tone586786}' TextTrimming='CharacterEllipsis'>Filter by game or folder</TextBlock><TextBox Name='Filter' Background='Transparent' Foreground='{DynamicResource tone1B294E}' CaretBrush='{DynamicResource tone253461}' BorderThickness='0'/></Grid></DockPanel></Border></DockPanel>
+<Border CornerRadius='18' Background='{DynamicResource toneB3FFFFFF}' BorderBrush='{DynamicResource tone457583AE}' BorderThickness='1' Padding='12,7' Margin='0,0,16,0'><DockPanel><TextBlock Foreground='{DynamicResource tone536587}' FontFamily='Segoe MDL2 Assets' VerticalAlignment='Center' Text='&#xE721;'/><Grid Margin='10,0,0,0'><TextBlock Name='Hint' Foreground='{DynamicResource tone586786}' TextTrimming='CharacterEllipsis'>Filter by name or path</TextBlock><TextBox Name='Filter' Background='Transparent' Foreground='{DynamicResource tone1B294E}' CaretBrush='{DynamicResource tone253461}' BorderThickness='0'/></Grid></DockPanel></Border></DockPanel>
 <Border DockPanel.Dock='Top' Padding='18,9' Background='{DynamicResource tone60DCE3FA}'><DockPanel><Button DockPanel.Dock='Right' Name='RefreshSizes' ToolTip='Recalculate folder sizes' Background='Transparent' Margin='0,0,78,0' Padding='5,1' Foreground='{DynamicResource tone4C5979}' FontSize='12'>SIZE  ↻</Button><TextBlock Name='Count' Foreground='{DynamicResource tone3E4A69}' FontSize='12' FontWeight='SemiBold'/></DockPanel></Border>
 <Grid Margin='0,0,0,6'><StackPanel Name='EmptyWrap' VerticalAlignment='Center' HorizontalAlignment='Center'><TextBlock Name='Empty' Foreground='{DynamicResource tone475674}' HorizontalAlignment='Center' TextWrapping='Wrap' Margin='12' TextAlignment='Center'>Choose Quick scan, Applications or Add folder to get started.</TextBlock></StackPanel><ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'><StackPanel Name='Rows'/></ScrollViewer></Grid></DockPanel></Border>
 <StackPanel Grid.Row='4'><ProgressBar Name='Busy' Height='3' Margin='4,12,4,0' Foreground='{DynamicResource tone6248DA}' Background='{DynamicResource tone405D70A2}' BorderThickness='0'/><DockPanel Margin='4,10,4,0'><TextBlock DockPanel.Dock='Right' Foreground='{DynamicResource tone00645F}' Margin='16,0,0,0' FontSize='12'>SHA-256</TextBlock><TextBlock Name='Status' TextWrapping='Wrap' Foreground='{DynamicResource tone415073}' FontSize='13'>Click Show to select games and subfolders. A dash means partially selected.</TextBlock></DockPanel></StackPanel>

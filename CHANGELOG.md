@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Added multiple file selection and mixed file and folder drops. Individual files are included in saved profiles, previews and schedules.
+- Fixed selecting a folder already listed in Backup.
+
 ## 1.1.0
 
 - Added Dashboard and a multi-resolution Windows app icon.

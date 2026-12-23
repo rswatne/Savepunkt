@@ -1,14 +1,18 @@
-# Savepunkt 1.1.0
+# Savepunkt 1.2.0
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
-[**Windows EXE**](dist/Savepunkt-1.1.0.exe) · [**Portable ZIP**](dist/Savepunkt-1.1.0-portable.zip) · [SHA-256 checksums](dist/SHA256SUMS.txt) · [Save Detector preview](docs/Save-Detector.png)
+[**Windows EXE**](dist/Savepunkt-1.2.0.exe) · [**Portable ZIP**](dist/Savepunkt-1.2.0-portable.zip) · [SHA-256 checksums](dist/SHA256SUMS.txt) · [Save Detector preview](docs/Save-Detector.png)
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.1.0-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.2.0-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.1.0-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.2.0-dark.png)
+
+## Personal files and folders in 1.2.0
+
+On Backup, choose **Add folder** for a whole folder or **Add files** for individual files. Hold Ctrl or Shift for multiple files. You can also drop files and folders together from Explorer. Each file gets its own row. Show expands folders for finer selection. Selecting a whole folder includes its contents, including previously unchecked children. Use Preview to check exclusions and overlapping sources. Files are stored once per path. Profiles remember individual file paths. Save Detector watches folders only.
 
 ## What's new in 1.1.0
 
@@ -70,7 +74,7 @@ Run the following command in Windows PowerShell from the repository root.
 .\build.ps1
 ```
 
-The script produces Savepunkt-1.1.0.exe in the repository root. Prebuilt downloads are in dist.
+The script produces Savepunkt-1.2.0.exe in the repository root. Prebuilt downloads are in dist.
 The embedded game database is an extract of https://github.com/mtkennerly/ludusavi-manifest. See LICENSE.
 
 The Cracked Games category identifies possible save locations by folder names. It cannot determine licensing status. Only back up files you have the right to copy. Check the file list in Preview. The filename filter excludes common executable and archive types but cannot classify every file. Standard folder selection outside this category does not apply this filter.
