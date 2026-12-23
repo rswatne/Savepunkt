@@ -1,4 +1,4 @@
-# Savepunkt 1.4.0
+# Savepunkt 1.4.1
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -57,7 +57,7 @@ On Backup, choose **Add folder** for a whole folder or **Add files** for individ
 
 ## What's new in 1.1.0
 
-Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backup, schedule and tray** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
+Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backup options and schedule** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
 
 ![Savepunkt Dashboard](docs/dashboard-dark.png)
 
@@ -79,7 +79,7 @@ Rules in Backup options apply across profiles. Separate names or patterns with s
 
 Choose sources and destination, review Preview, then save your schedule. Daily and weekly schedules use local 24-hour time and require Savepunkt to stay open. A missed time can run later that day. There is one attempt per scheduled day. A change to the source selection, filters or destination requires saving the schedule again. Review the status after reconnecting an unavailable drive.
 
-At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. In **Settings → Backup, schedule and tray**, choose independently whether to minimize to the tray, hide on X, start at Windows sign-in, or start hidden at sign-in. The sign-in schedule also enables startup. Double-click the tray icon to restore the window. Right-click and choose Exit to quit. Disable both startup and sign-in backup before moving the EXE. Portable mode disables sign-in registration and requires re-enabling schedules each session.
+At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. At the top of **Settings**, use **Startup and system tray** to start Savepunkt at Windows sign-in, start hidden, minimize to the tray or hide on X. Changes are saved immediately. The sign-in schedule also enables startup. Double-click the tray icon to restore the window. Right-click and choose Exit to quit. Disable both startup and sign-in backup before moving the EXE. Portable mode disables sign-in registration and requires re-enabling schedules each session.
 
 ### Storage and games
 

@@ -4,9 +4,13 @@
 <Button DockPanel.Dock='Bottom' IsCancel='True' HorizontalAlignment='Right' Margin='0,14,0,0' Background='{DynamicResource tone5F50D4}' Foreground='White' Padding='24,9'>Close</Button>
 <ScrollViewer VerticalScrollBarVisibility='Auto'><StackPanel>
 <Border CornerRadius='16' Padding='16' Margin='0,0,0,12' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
+<StackPanel Name='DesktopPanel'>
+<TextBlock FontWeight='SemiBold' Margin='0,0,0,4'>Startup and system tray</TextBlock>
+</StackPanel></Border>
+<Border CornerRadius='16' Padding='16' Margin='0,0,0,12' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
 <StackPanel Name='UpdatesPanel'><TextBlock FontWeight='SemiBold'>Updates  ·  Savepunkt @VERSION@</TextBlock></StackPanel></Border>
 <Border CornerRadius='16' Padding='16' Margin='0,0,0,12' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1'>
-<StackPanel><Button Name='BackupPreferences' Padding='14,9' HorizontalAlignment='Left' Margin='0,0,0,14'>Backup, schedule and tray</Button><DockPanel><Button Name='ChangeStorage' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Turn on</Button><StackPanel>
+<StackPanel><Button Name='BackupPreferences' Padding='14,9' HorizontalAlignment='Left' Margin='0,0,0,14'>Backup options and schedule</Button><DockPanel><Button Name='ChangeStorage' DockPanel.Dock='Right' VerticalAlignment='Center' Margin='12,0,0,0'>Turn on</Button><StackPanel>
 <TextBlock FontWeight='SemiBold'>Portable mode</TextBlock><TextBlock Name='StorePath' TextWrapping='Wrap' Margin='0,5,0,4' Foreground='{DynamicResource tone425279}'/>
 <TextBlock TextWrapping='Wrap' FontSize='12'>Keep settings, profiles and history in Data next to Savepunkt. Your backup destination stays separate.</TextBlock></StackPanel></DockPanel></StackPanel></Border>
 

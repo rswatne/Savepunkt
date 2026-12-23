@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Moved Windows startup, hidden startup, minimize-to-tray and close-to-tray controls to the top of Settings. Changes are saved immediately.
+- Explained when portable mode or an active sign-in backup controls the startup options. Existing preferences and backup schedules are preserved.
+
 ## 1.4.0
 
 - Move an existing installation from manual Setup, including a switch between per-user and shared installation. Verify the package and destination before cleanup. Preserve unrelated files and update matching sign-in paths.

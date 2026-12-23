@@ -41,6 +41,26 @@ partial class Savepunkt
             store = Directory.CreateDirectory(Path.Combine(root,"data")).FullName;
             SaveOptions(); prefs = new Options(); ReadOptions();
             Require(prefs.CloseToTray && prefs.StartWithWindows && prefs.StartHidden && prefs.Frequency == "Off","Independent desktop options");
+            var dialog = (Window)ReadWindow("Settings");
+            var registrations = new List<bool>();
+            var refresh = BindDesktopOptions(dialog, registrations.Add);
+            var boxes = ((StackPanel)dialog.FindName("DesktopPanel")).Children.OfType<CheckBox>().ToArray();
+            Require(boxes.Length == 4 && boxes[0].IsChecked == true && boxes[1].IsEnabled, "Startup controls on Settings");
+            foreach (var box in boxes)
+            {
+                box.IsChecked = !box.IsChecked;
+                box.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent,box));
+            }
+            prefs = new Options(); ReadOptions();
+            Require(!prefs.StartWithWindows && !prefs.StartHidden && prefs.Tray && !prefs.CloseToTray && registrations.SequenceEqual(new[]{false}), "Immediate tray settings persistence");
+            prefs.Frequency = "At sign-in"; refresh();
+            Require(!boxes[0].IsEnabled && boxes[0].IsChecked == true && boxes[1].IsEnabled, "Sign-in backup keeps startup enabled");
+            bool wasPortable = portable;
+            try {
+                portable = true; refresh();
+                Require(!boxes[0].IsEnabled && !boxes[1].IsEnabled && boxes[2].IsEnabled && boxes[3].IsEnabled, "Portable tray options");
+            } finally { portable = wasPortable; }
+            prefs.Frequency = "Off";
             var source = Directory.CreateDirectory(Path.Combine(root,"src")).FullName;
             var primary = Directory.CreateDirectory(Path.Combine(root,"primary")).FullName;
             var secondary = Directory.CreateDirectory(Path.Combine(root,"sync folder")).FullName;

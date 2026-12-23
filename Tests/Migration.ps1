@@ -21,9 +21,10 @@ foreach($f in Get-ChildItem "$repo\Installer\*.iss"){
   }
   Set-Content "$base\Installer\$($f.Name)" $src -Encoding utf8BOM
 }
-& $Compiler /Q /DVersion=1.4.0 "$base\Installer\Savepunkt.iss"
+$version=([xml](Get-Content "$repo\Savepunkt.csproj" -Raw)).Project.PropertyGroup[0].Version
+& $Compiler /Q "/DVersion=$version" "$base\Installer\Savepunkt.iss"
 if($LASTEXITCODE){throw 'Fixture compile failed'}
-$exe="$base\artifacts\1.4.0\Savepunkt-1.4.0-Setup.exe"
+$exe="$base\artifacts\$version\Savepunkt-$version-Setup.exe"
 function Invoke-FixtureSetup($dir,$expected){
   $log="$base\$expected.log"
   $extra=if($expected -eq 'failedcheck'){'/FAILCHECK=1'}else{''}
