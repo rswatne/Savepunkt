@@ -1,12 +1,16 @@
-# Savepunkt 1.0.1
+# Savepunkt 1.0.2
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
-[**Windows EXE**](dist/Savepunkt-1.0.1.exe) · [**Portable ZIP**](dist/Savepunkt-1.0.1-portable.zip) · [SHA-256 checksums](dist/SHA256SUMS.txt) · [Save Detector preview](docs/Save-Detector.png)
+[**Windows EXE**](dist/Savepunkt-1.0.2.exe) · [**Portable ZIP**](dist/Savepunkt-1.0.2-portable.zip) · [SHA-256 checksums](dist/SHA256SUMS.txt) · [Save Detector preview](docs/Save-Detector.png)
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.0-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.0.2-light.png)
+
+## Changes in 1.0.2
+
+Light mode uses softer blue and lavender gradients. Dark mode and the backup format are unchanged. See the [changelog](CHANGELOG.md).
 
 ## Changes in 1.0.1
 
@@ -28,7 +32,7 @@ Run the following command in Windows PowerShell from the repository root.
 .\build.ps1
 ```
 
-The script produces Savepunkt-1.0.1.exe in the repository root. Prebuilt downloads are in dist.
+The script produces Savepunkt-1.0.2.exe in the repository root. Prebuilt downloads are in dist.
 The embedded game database is an extract of https://github.com/mtkennerly/ludusavi-manifest. See LICENSE.
 
 The Cracked Games category identifies possible save locations by folder names. It cannot determine licensing status. Only back up files you have the right to copy. Check the file list in Preview. The filename filter excludes common executable and archive types but cannot classify every file. Standard folder selection outside this category does not apply this filter.

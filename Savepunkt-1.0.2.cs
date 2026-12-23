@@ -11,9 +11,9 @@ using F=System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Savepunkt")]
 [assembly: System.Reflection.AssemblyProduct("Savepunkt")]
 [assembly: System.Reflection.AssemblyDescription("Backup and restore for Windows")]
-[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1")]
+[assembly: System.Reflection.AssemblyVersion("1.0.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.2.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.2")]
 class Savepunkt {
 static Dictionary<string,string> titles=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
 static string Resource(string key){
@@ -826,17 +826,17 @@ static bool ReadTheme(){
 }
 static readonly Dictionary<string,string> tones=new Dictionary<string,string>{
 {"DCE7FC","181B2E"},
-{"BDD7FE","202747"},
-{"D6C7FF","2D2544"},
-{"BEEDF6","143143"},
-{"9F95FFED","68104C55"},
-{"9FBDA0FF","794B3278"},
-{"D694EDFF","88213E62"},
-{"8DFBBDE7","5A502A59"},
-{"0095FFED","00104C55"},
-{"00BDA0FF","004B3278"},
-{"0094EDFF","00213E62"},
-{"00FBBDE7","00502A59"},
+{"C9DBF2","202747"},
+{"D5D9EE","2D2544"},
+{"CADFEE","143143"},
+{"70B4DBE1","68104C55"},
+{"77BFC5EC","794B3278"},
+{"94B5DAF1","88213E62"},
+{"64C9C7E8","5A502A59"},
+{"00B4DBE1","00104C55"},
+{"00BFC5EC","004B3278"},
+{"00B5DAF1","00213E62"},
+{"00C9C7E8","00502A59"},
 {"00DCE7FC","00181B2E"},
 {"277177B0","88040712"},
 {"65FFFFFF","A00F1321"},
@@ -849,7 +849,7 @@ static readonly Dictionary<string,string> tones=new Dictionary<string,string>{
 {"B3FFFFFF","DB15182A"},
 {"CFFFFFFF","EF161A28"},
 {"DDFFFFFF","B441365E"},
-{"94E1F7FF","A021485E"},
+{"94EAF2FC","A021485E"},
 {"BEFFFFFF","A9525083"},
 {"F0FFFFFF","506974A4"},
 {"EFFFFFFF","40576288"},
@@ -1051,7 +1051,7 @@ const string SettingsUI=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006
 <TextBlock Name='DonationHint' TextWrapping='Wrap' Margin='0,5,0,0' Foreground='{DynamicResource tone425279}'>Opens PayPal in your default browser.</TextBlock></StackPanel></DockPanel></Border>
 <Border CornerRadius='16' Padding='16' Background='{DynamicResource toneAAFFFFFF}' BorderBrush='{DynamicResource toneEFFFFFFF}' BorderThickness='1' Margin='0,12,0,0'>
 <Expander Header='About Savepunkt' Name='AboutSection' Foreground='{DynamicResource tone19243F}' FontWeight='SemiBold'><StackPanel Margin='6,12,0,0'>
-<TextBlock>Savepunkt 1.0.1</TextBlock>
+<TextBlock>Savepunkt 1.0.2</TextBlock>
 <Expander Name='Licenses' Header='Third-party licenses' Foreground='{DynamicResource tone403798}' Margin='0,12,0,0'><StackPanel Margin='0,10,0,0'>
 <TextBlock Foreground='{DynamicResource tone19243F}'>Ludusavi Manifest · MIT</TextBlock>
 <TextBlock FontWeight='Normal' Foreground='{DynamicResource tone425279}' TextWrapping='Wrap' Margin='0,4,0,8'>Local game database excerpt based on PCGamingWiki data.&#10;https://github.com/mtkennerly/ludusavi-manifest</TextBlock>
@@ -1892,7 +1892,7 @@ if(args.Length==1&&args[0]=="test"){
  if(args.Length==1&&args[0]=="test"){w.Measure(new Size(960,760));w.Arrange(new Rect(0,0,960,760));var first=Items().First();first.ApplyTemplate();var exp=(Button)first.Template.FindName("Expand",first);exp.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,exp));if(((StackPanel)first.Template.FindName("Files",first)).Visibility!=Visibility.Visible)throw new Exception("Details");TestFrame();TestNew();ThemeTest();TestSizes();DetectorTest();StorageTest();Console.WriteLine("Tests OK");return;} w.ShowDialog();
 }
 const string FileText=@"
-<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.0.1' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
+<Window xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Savepunkt 1.0.2' Width='1160' Height='805' MinWidth='955' MinHeight='600' WindowStartupLocation='CenterScreen' Background='{DynamicResource toneDCE7FC}' Foreground='{DynamicResource tone19243F}' FontFamily='Segoe UI' FontSize='14' TextOptions.TextFormattingMode='Display'>
 <Window.Resources><Style x:Key='SmallCheck' TargetType='CheckBox'>
 <Setter Property='Cursor' Value='Hand'/>
 <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='CheckBox'>
@@ -1940,11 +1940,11 @@ const string FileText=@"
 </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 <Style x:Key='Section' TargetType='TextBlock'><Setter Property='Foreground' Value='{DynamicResource tone4B5678}'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='FontSize' Value='12'/><Setter Property='Margin' Value='14,21,0,7'/></Style>
 </Window.Resources>
-<Grid Name='Main' ClipToBounds='True'><Grid.Background><LinearGradientBrush StartPoint='0,0' EndPoint='0.9,1'><GradientStop Color='{DynamicResource colorDCE7FC}'/><GradientStop Color='{DynamicResource colorBDD7FE}' Offset='.33'/><GradientStop Color='{DynamicResource colorD6C7FF}' Offset='.68'/><GradientStop Color='{DynamicResource colorBEEDF6}' Offset='1'/></LinearGradientBrush></Grid.Background><Grid.ColumnDefinitions><ColumnDefinition Width='225'/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.08,.68' GradientOrigin='.08,.68' RadiusX='.44' RadiusY='.44'><GradientStop Color='{DynamicResource color9F95FFED}'/><GradientStop Color='{DynamicResource color0095FFED}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
-<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.15,.3' GradientOrigin='.15,.3' RadiusX='.32' RadiusY='.32'><GradientStop Color='{DynamicResource color9FBDA0FF}'/><GradientStop Color='{DynamicResource color00BDA0FF}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
-<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.85,.28' GradientOrigin='.85,.28' RadiusX='.47' RadiusY='.47'><GradientStop Color='{DynamicResource colorD694EDFF}'/><GradientStop Color='{DynamicResource color0094EDFF}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
-<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.48,.9' GradientOrigin='.48,.9' RadiusX='.48' RadiusY='.48'><GradientStop Color='{DynamicResource color8DFBBDE7}'/><GradientStop Color='{DynamicResource color00FBBDE7}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
+<Grid Name='Main' ClipToBounds='True'><Grid.Background><LinearGradientBrush StartPoint='0,0' EndPoint='0.9,1'><GradientStop Color='{DynamicResource colorDCE7FC}'/><GradientStop Color='{DynamicResource colorC9DBF2}' Offset='.33'/><GradientStop Color='{DynamicResource colorD5D9EE}' Offset='.68'/><GradientStop Color='{DynamicResource colorCADFEE}' Offset='1'/></LinearGradientBrush></Grid.Background><Grid.ColumnDefinitions><ColumnDefinition Width='225'/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.08,.68' GradientOrigin='.08,.68' RadiusX='.44' RadiusY='.44'><GradientStop Color='{DynamicResource color70B4DBE1}'/><GradientStop Color='{DynamicResource color00B4DBE1}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
+<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.15,.3' GradientOrigin='.15,.3' RadiusX='.32' RadiusY='.32'><GradientStop Color='{DynamicResource color77BFC5EC}'/><GradientStop Color='{DynamicResource color00BFC5EC}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
+<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.85,.28' GradientOrigin='.85,.28' RadiusX='.47' RadiusY='.47'><GradientStop Color='{DynamicResource color94B5DAF1}'/><GradientStop Color='{DynamicResource color00B5DAF1}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
+<Rectangle Grid.ColumnSpan='2' IsHitTestVisible='False'><Rectangle.Fill><RadialGradientBrush Center='.48,.9' GradientOrigin='.48,.9' RadiusX='.48' RadiusY='.48'><GradientStop Color='{DynamicResource color64C9C7E8}'/><GradientStop Color='{DynamicResource color00C9C7E8}' Offset='1'/></RadialGradientBrush></Rectangle.Fill></Rectangle>
 <Border Grid.ColumnSpan='2' IsHitTestVisible='False' VerticalAlignment='Top' Height='96'><Border.Background><LinearGradientBrush StartPoint='0,0' EndPoint='0,1'><GradientStop Color='{DynamicResource colorDCE7FC}'/><GradientStop Color='{DynamicResource color00DCE7FC}' Offset='1'/></LinearGradientBrush></Border.Background></Border>
 <Border Grid.Column='1' Background='{DynamicResource tone277177B0}' CornerRadius='25' Margin='0,10,8,4' IsHitTestVisible='False'><Border.Effect><BlurEffect Radius='14'/></Border.Effect></Border>
 <DockPanel Margin='13,0,13,14'>
@@ -1987,7 +1987,7 @@ const string FileText=@"
 <Button Name='Preview' DockPanel.Dock='Right' Padding='17,13' Margin='0,0,10,0' VerticalAlignment='Center'>Preview</Button>
 <TextBlock FontSize='27' FontWeight='SemiBold' VerticalAlignment='Center'>Backup</TextBlock></DockPanel>
 <Border Grid.Row='1' CornerRadius='16' Margin='0,20,0,22' Padding='17,15' BorderThickness='1' BorderBrush='{DynamicResource toneF0FFFFFF}'>
-<Border.Background><LinearGradientBrush StartPoint='0,0' EndPoint='1,0.2'><GradientStop Color='{DynamicResource colorDDFFFFFF}'/><GradientStop Color='{DynamicResource color68FFFFFF}' Offset='0.52'/><GradientStop Color='{DynamicResource color94E1F7FF}' Offset='1'/></LinearGradientBrush></Border.Background>
+<Border.Background><LinearGradientBrush StartPoint='0,0' EndPoint='1,0.2'><GradientStop Color='{DynamicResource colorDDFFFFFF}'/><GradientStop Color='{DynamicResource color68FFFFFF}' Offset='0.52'/><GradientStop Color='{DynamicResource color94EAF2FC}' Offset='1'/></LinearGradientBrush></Border.Background>
 <DockPanel><Button Name='Target' DockPanel.Dock='Right' Margin='12,0,0,0' Padding='16,9' VerticalAlignment='Center' Foreground='{DynamicResource tone423793}' Background='{DynamicResource toneBEFFFFFF}'>Choose destination</Button>
 <Border Width='42' Height='42' CornerRadius='12' Background='{DynamicResource toneC9C6B8FF}' Margin='0,0,14,0'><TextBlock Foreground='{DynamicResource tone4536A1}' FontFamily='Segoe MDL2 Assets' FontSize='20' HorizontalAlignment='Center' VerticalAlignment='Center' Text='&#xEDA2;'/></Border>
 <StackPanel VerticalAlignment='Center'><TextBlock Foreground='{DynamicResource tone414C70}' FontSize='12'>Backup destination</TextBlock><TextBlock Name='PathLabel' TextTrimming='CharacterEllipsis' FontWeight='SemiBold' Margin='0,3,0,0' FontSize='15'>No destination selected</TextBlock></StackPanel></DockPanel></Border>
