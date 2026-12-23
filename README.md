@@ -1,4 +1,4 @@
-# Savepunkt 1.3.5
+# Savepunkt 1.4.0
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -6,9 +6,22 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.3.4-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.4.0-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.3.4-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.4.0-dark.png)
+
+## Game library · 1.4.0
+
+Create a named profile under **My profiles** and make a first backup. Open **Game library** and choose a profile.
+
+- **Protection** lets you enable Live Backup and choose extra local or mapped destinations, including OneDrive, Dropbox or Google Drive sync folders. Copies run in sequence. The provider's desktop client handles cloud uploads. Savepunkt verifies local copies only. Ordinary folders, paths and application inventories are unencrypted. Review what you send to shared folders.
+- Live Backup samples selected file sizes and modification times every five seconds while the main window is idle, including in the tray. It establishes a baseline first, then waits 5–3600 seconds after changes. It cannot detect edits preserving both size and timestamp. A failed copy needs manual review or a new change. Dialogs pause monitoring. Use small profiles for frequent checks.
+- Automatic profile backups pause if files from the last matching copy disappear or shrink by at least 50%. Check the warning and use manual backup if the change was intentional. This heuristic cannot detect every kind of corruption. Global schedules and the main Backup page use their own selection and single destination.
+- **Snapshot** adds a name to a new backup. **Timeline & restore → Explore** lets you navigate folders, search and restore selected files. For an older or secondary copy use **Dashboard → Open backup → Backup Explorer**.
+- **More tools → Smart Cleanup** lists older ordinary backups made by that profile in each configured destination. Review and confirm before removal. Retention defaults to ten. Named snapshots and older untagged copies are excluded from profile cleanup. Deleting from a sync folder may also delete the cloud copy.
+- **More tools → Set exit rule** enables **Launch**. Confirm the executable path each time. Savepunkt backs up before starting the program and watches for exit. Keep it running. Portable mode requires session confirmation for automatic rules and extra destinations.
+- **Match Steam covers** fills missing artwork by matching profile names to installed Steam titles and cached images. You can still choose artwork manually under **More tools**.
+- **Dashboard → Open backup → Export encrypted 7z** requires 7-Zip installed under Program Files. Use a unique password of at least 12 printable ASCII characters without spaces. The archive is tested before publishing the output file. Extract it with 7-Zip to an empty folder before restoring. Keep the password separately. The original backup stays unencrypted.
 
 ## GTA VI · VODKA
 
@@ -24,7 +37,7 @@ Choose **Cracked Games → GTA VI · VODKA** or use Quick scan or Deep scan. Sav
 
 Select the files and folders for a game, choose a destination and save a named profile in **My profiles**. Open **Game library** to see each profile, including older profiles. The **Cover** button links local artwork. Favorites appear first. **Back up** uses the saved selection and destination independently of the current main list.
 
-![Game library with sample profiles](docs/Library-dark.png)
+![Game library with sample profiles](docs/Library-1.4.0-dark.png)
 
 **Backup Health** reads the sources and latest matching backup when the library opens or refreshes. Protected means the selected paths and their SHA-256 digests match the stored files and index. Other states flag changes, missing backups, damage or inaccessible sources. This check can take time on large collections.
 
@@ -34,7 +47,7 @@ Select the files and folders for a game, choose a destination and save a named p
 
 **Duplicates** groups identical SHA-256 contents and same-name variants by date. Nothing is deleted. Use the top button to scan your active Backup selection, or the button on one card to scan that profile.
 
-**Set exit rule** watches the exact executable path without launching it. Keep Savepunkt open. Accessible processes are sampled every three seconds, so very short runs can be missed. After the last matching process exits the saved profile runs once, waiting for open dialogs to close. The rule persists locally. Confirm portable rules again each session. Editing the saved selection or changing exclusions or Smart Backup may require setting the rule again. This is separate from the one-time Save Detector option.
+**Set exit rule** watches the exact executable path without launching it automatically. Keep Savepunkt open. Accessible processes are sampled every three seconds, so very short runs can be missed. After the last matching process exits the saved profile runs once, waiting for open dialogs to close. The rule persists locally. Confirm portable rules again each session. Editing the saved selection or changing exclusions or Smart Backup may require setting the rule again. This is separate from the one-time Save Detector option.
 
 **My profiles** supports rename, duplicate, favorite, update, delete and JSON import/export. To edit, load the profile and adjust your list, then use Update from current list. Right-click a source for Remove from list. Deleting a profile removes its exit rule, leaving source files and backups intact. Exported profiles contain unencrypted paths. Import only trusted JSON. No exit rules are imported.
 
@@ -44,7 +57,7 @@ On Backup, choose **Add folder** for a whole folder or **Add files** for individ
 
 ## What's new in 1.1.0
 
-Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backup options and schedule** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
+Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backup, schedule and tray** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
 
 ![Savepunkt Dashboard](docs/dashboard-dark.png)
 
@@ -66,7 +79,7 @@ Rules in Backup options apply across profiles. Separate names or patterns with s
 
 Choose sources and destination, review Preview, then save your schedule. Daily and weekly schedules use local 24-hour time and require Savepunkt to stay open. A missed time can run later that day. There is one attempt per scheduled day. A change to the source selection, filters or destination requires saving the schedule again. Review the status after reconnecting an unavailable drive.
 
-At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. With tray mode enabled, minimize to hide Savepunkt and double-click the tray icon to restore it. Closing exits. Portable mode disables sign-in registration and requires re-enabling schedules each session.
+At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. In **Settings → Backup, schedule and tray**, choose independently whether to minimize to the tray, hide on X, start at Windows sign-in, or start hidden at sign-in. The sign-in schedule also enables startup. Double-click the tray icon to restore the window. Right-click and choose Exit to quit. Disable both startup and sign-in backup before moving the EXE. Portable mode disables sign-in registration and requires re-enabling schedules each session.
 
 ### Storage and games
 
@@ -80,7 +93,7 @@ Open **Settings → Updates** or **Dashboard → Check for updates** for a manua
 
 Choose **Update now** to download a newer stable release and restart Savepunkt, or **Remind me later** to dismiss the notice until the next launch. Settings and Dashboard also offer **View release**. Startup checks are silent when offline or already up to date.
 
-Savepunkt checks the downloaded file against SHA256SUMS.txt from the same GitHub release and checks its Windows version before launch. This detects corruption and relies on the release publisher for authenticity. Installed copies use Setup. Portable and standalone copies need a writable app folder and replace only the executable, preserving its filename and keeping the old version as a .previous file. You can remove that file after a successful restart. Close other instances before updating. Users of 1.3.4 or earlier must download 1.3.5 manually once.
+Savepunkt checks the downloaded file against SHA256SUMS.txt from the same GitHub release and checks its Windows version before launch. This detects corruption and relies on the release publisher for authenticity. Installed copies use Setup. Portable and standalone copies need a writable app folder and replace only the executable, preserving its filename and keeping the old version as a .previous file. You can remove that file after a successful restart. Close other instances before updating. Users of 1.3.4 or earlier must download a newer release manually once.
 
 ## Changes in 1.0.2
 
@@ -111,7 +124,7 @@ Open Savepunkt.csproj in Visual Studio 2022 with the .NET desktop workload, or u
 ~~~powershell
 .\build.ps1                  # Incremental build to bin/Release/net48/Savepunkt.exe
 .\test.ps1                   # Regression suite on a local NTFS drive
-.\test.ps1 -Visual           # Also compare both demo images against 1.3.4
+.\test.ps1 -Visual           # Also compare both demo images against 1.4.0
 .\package.ps1 -PortableOnly  # Rebuild only the portable ZIP
 .\package.ps1                # Full distribution, requires Inno Setup 6
 .\release.ps1                # Verify local distribution hashes without publishing

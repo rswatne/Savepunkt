@@ -136,6 +136,6 @@ partial class Savepunkt
                 }
             }
         }
-        if (ready) w.Close();
+        if (ready) QuitDesktop();
     }
 }

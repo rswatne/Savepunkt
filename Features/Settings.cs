@@ -20,7 +20,7 @@ partial class Savepunkt
            !(new[] { "www.paypal.com", "paypal.com", "paypal.me", "www.paypal.me" }).Contains(uri.Host) || uri.AbsolutePath == "/")
         {
             button.IsEnabled = false;
-            hint.Text = "Donation link unavailable.";
+            if (hint != null) hint.Text = "Donation link unavailable.";
             return;
         }
         button.ToolTip = uri.AbsoluteUri;

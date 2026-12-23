@@ -36,7 +36,9 @@ partial class Savepunkt
     static void ToolsFor(Window owner, string root)
     {
         StackPanel b, a; var d = Sheet("Backup tools", out b, out a); d.Owner = owner; d.Height = 480;
-        Note(b, root, true); Note(b, "Read every indexed file and check its SHA-256 digest.");
+        Note(b, root, true);
+        Act(b, "Backup Explorer", () => Explore(d,root,Index(root)), true);
+        Act(b, "Export encrypted 7z", () => EncryptedExport(d,root)); Note(b, "Read every indexed file and check its SHA-256 digest.");
         Act(b, "Verify backup", () => RunTool(d, "Verification", j => VerifyBackup(root, j)), true);
         Note(b, "Choose a second backup to see how its index differs from this one.");
         Act(b, "Compare with another backup", () => { string other = Pick(); if (other != null) RunTool(d, "Index comparison", j => CompareBackups(root, other)); });

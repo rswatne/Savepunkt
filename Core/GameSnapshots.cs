@@ -65,7 +65,8 @@ partial class Savepunkt
     {
         public string Root;
         public Dictionary<string, string> Files;
-        public string Label { get { return Directory.GetCreationTime(Root).ToString("yyyy-MM-dd   HH:mm:ss") + "   ·   " + Files.Count + " files"; } }
+        public string Title;
+        public string Label { get { return (string.IsNullOrEmpty(Title) ? "" : Title + "   ·   ") + Directory.GetCreationTime(Root).ToString("yyyy-MM-dd   HH:mm:ss") + "   ·   " + Files.Count + " files"; } }
     }
     static List<Snapshot> Snapshots(Scope scope, List<string> errors)
     {
@@ -75,7 +76,7 @@ partial class Savepunkt
             try
             {
                 var subset = Index(root).Where(x => scope.Includes(Original(x.Key))).ToDictionary(x => x.Key, x => x.Value, CI);
-                if (subset.Count > 0) result.Add(new Snapshot { Root = root, Files = subset });
+                if (subset.Count > 0) result.Add(new Snapshot { Root = root, Files = subset, Title = ReadStamp(root).Label });
             }
             catch { errors.Add(root); }
         }

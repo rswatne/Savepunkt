@@ -38,6 +38,8 @@ partial class Savepunkt
                 GameCard(d, host, item.Key, item.Value, active, refresh);
             }
         };
+        var artwork = Act(tools, "Match Steam covers", () => {});
+        artwork.Click += (s,e) => MatchArtwork(d,artwork,refresh);
         search.TextChanged += (s, e) => refresh(); d.Closed += (s, e) => { if (active != null) active.Stop(); };
         Act(a, "Refresh", refresh); Act(a, "Close", d.Close); d.Loaded += (s, e) => refresh(); return d;
     }
@@ -66,10 +68,17 @@ partial class Savepunkt
             var roots = scope.Roots;
             if (roots.Length == 0 || string.IsNullOrEmpty(p.Target)) throw new Exception("Update the profile with sources and destination.");
             if (MessageBox.Show(d, "Back up these sources to " + p.Target + "?\n\n" + string.Join("\n", roots.Take(10)) + (roots.Length > 10 ? "\nAnd " + (roots.Length - 10) + " more" : "") + "\n\nClose the game first.", "Back up " + p.Name, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-            RunTool(d, "Back up " + p.Name, j => GameCopy(p, scope.Scan(), j).Split('\n').ToList()); refresh();
+            RunTool(d, "Back up " + p.Name, j => ProfileBackup(file, p, scope.Scan(), j).Split('\n').ToList()); refresh();
         }, true);
         var snapshots = new List<Snapshot>();
         var timeline = Act(actions, "Timeline & restore", () => { Timeline(d, p.Name, snapshots); refresh(); }); timeline.IsEnabled = false;
+        Act(actions, "Snapshot", () => { NamedCopy(d,file,p); refresh(); });
+        Act(actions, "Protection", () => Protection(d,file,p,refresh));
+        if (rulesByProfile.ContainsKey(Path.GetFileName(file))) Act(actions, "Launch", () => LaunchGame(d,file,p));
+        var more = new WrapPanel();
+        card.Children.Add(new Expander { Header = "More tools", Foreground = Paint("19243F"), Content = more, Margin = new Thickness(4,8,0,2) });
+        actions = more;
+        Act(actions, "Smart Cleanup", () => { CleanupProfile(d,file,p); refresh(); });
         Act(actions, "Duplicates", () => RunTool(d, "Duplicate Save Finder", j => Duplicates(scope.Scan(), j)));
         Act(actions, "Cover", () =>
         {
@@ -97,6 +106,12 @@ partial class Savepunkt
             var last = snapshots.FirstOrDefault();
             detail.Text = plan.Files.Length + " files   ·   " + SizeText(plan.Total) + "   ·   " + (last == null ? "No match" : last.Label) + "\n" + (p.Target ?? "No destination");
             string status = !Directory.Exists(p.Target) ? "Destination unavailable" : errors.Count > 0 ? "Unreadable backup index" : await Task.Run(() => Health(plan, last, job));
+            string warning = await Task.Run(() => Risk(plan,last));
+            string liveWarning;
+            if (liveWarnings.TryGetValue(Path.GetFileName(file), out liveWarning)) warning = liveWarning;
+            var policy = OptionsFor(file);
+            if (policy.Live) detail.Text += portable && !confirmedPolicies.Contains(Path.GetFileName(file)) ? "\nLive Backup · confirm this session" : "\nLive Backup · " + policy.Delay + " s";
+            if (warning != null) status = "Review saves   ·   " + warning;
             health.Text = "●   " + status; health.FontWeight = FontWeights.SemiBold;
             var shade = status == "Protected" ? (night ? "67E6B8" : "00644B") : status == "Changes detected" ? (night ? "FFD586" : "884900") : status.Contains("unavailable") ? (night ? "CAD4ED" : "455373") : (night ? "FFABA5" : "A12A36");
             health.Foreground = Paint(shade);
@@ -115,6 +130,7 @@ partial class Savepunkt
             var row = Card(b); Note(row, version.Label, true); Note(row, version.Root);
             var controls = new WrapPanel(); row.Children.Add(controls);
             Act(controls, "Restore to original paths", () => ReviewRestore(d, version.Root, version.Files, "", null), true);
+            Act(controls, "Explore", () => Explore(d,version.Root,version.Files));
             Act(controls, "Extract elsewhere", () => { var target = Pick(); if (target != null) ReviewRestore(d, version.Root, version.Files, "", target); });
             if (version != versions[0]) Act(controls, "Compare to latest", () => RunTool(d, "Comparison", j => CompareIndexes(version.Files, versions[0].Files)));
             var files = new Expander { Header = "Show files", Foreground = Paint("19243F"), Content = new ListBox { ItemsSource = version.Files.Keys, Height = 135, Background = Paint("F4F7FF"), Foreground = Paint("19243F") } };

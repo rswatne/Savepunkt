@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+- Added Live Backup, configurable quiet periods and warnings about missing, empty or significantly smaller saves.
+- Added named snapshots, per-profile cleanup with confirmation, multiple destinations and local cloud sync folder support.
+- Added a game launcher with verified pre-launch backups, exit rules and local Steam cover matching.
+- Added Backup Explorer for selective restore and optional password-protected 7z export via installed 7-Zip.
+- Added separate sign-in startup, hidden startup and close-to-tray controls. Portable mode skips Windows registration.
+- Put Donate on the main sidebar and grouped secondary game actions under More tools. Existing backup indexes remain readable.
+
 ## 1.3.5
 
 - Choose Update now from the startup notice, Settings or Dashboard to download, verify and install the next stable release.

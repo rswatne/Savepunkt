@@ -11,7 +11,7 @@ using System.Windows.Media;
 using F = System.Windows.Forms;
 partial class Savepunkt
 {
-    static readonly string[] Meta = { "Savepunkt.tsv", "Folders.tsv", "Report.txt", "Applications.txt", "Rapport.txt" };
+    static readonly string[] Meta = { "Savepunkt.tsv", "Folders.tsv", "Report.txt", "Applications.txt", "Rapport.txt", StampFile };
     static List<string> Pack(string folder, string output, Job job)
     {
         if (Under(output, folder) || LinkedParent(Path.GetDirectoryName(output))) throw new IOException("Save the ZIP outside the backup, without links.");

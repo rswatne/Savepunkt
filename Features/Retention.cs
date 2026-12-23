@@ -42,6 +42,7 @@ partial class Savepunkt
             if (!int.TryParse(keep.Text, out count) || count < 1) { Note(list, "Keep at least one backup."); return; }
             foreach (var path in roots.Skip(count))
             {
+                if (File.Exists(Path.Combine(path, StampFile)) && !string.IsNullOrEmpty(ReadStamp(path).Label)) continue;
                 var item = Field(list, Path.GetFileName(path), false); item.Tag = path; choices.Add(item);
             }
             if (choices.Count == 0) Note(list, "No older folders.");
@@ -55,7 +56,7 @@ partial class Savepunkt
             if (MessageBox.Show(d, "Remove these backup folders? Windows may delete them permanently if recycling is unavailable.\n\n" + string.Join("\n", selected), "Confirm removal", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             foreach (string path in selected)
             {
-                if (!Managed(path) || !Backups(dest).Skip(int.Parse(keep.Text)).Contains(path, CI)) throw new IOException("Folder changed or contains unrelated files. Stopped at " + path);
+                if (!string.IsNullOrEmpty(ReadStamp(path).Label) || !Managed(path) || !Backups(dest).Skip(int.Parse(keep.Text)).Contains(path, CI)) throw new IOException("Folder changed or contains unrelated files. Stopped at " + path);
                 Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(path, Microsoft.VisualBasic.FileIO.UIOption.AllDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin, Microsoft.VisualBasic.FileIO.UICancelOption.ThrowException);
             }
             d.Close();

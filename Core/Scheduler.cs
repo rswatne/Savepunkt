@@ -33,7 +33,7 @@ partial class Savepunkt
         {
             string command = "\"" + System.Reflection.Assembly.GetExecutingAssembly().Location + "\" --scheduled";
             if (on) key.SetValue(StartupName, command);
-            else key.DeleteValue(StartupName, false);
+            else if (CI.Equals(key.GetValue(StartupName) as string, command)) key.DeleteValue(StartupName, false);
         }
     }
     static bool atLogin;

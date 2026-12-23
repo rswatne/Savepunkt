@@ -13,7 +13,7 @@ partial class Savepunkt
 {
     public class Options
     {
-        public bool Smart, Tray;
+        public bool Smart, Tray, CloseToTray, StartWithWindows, StartHidden;
         public bool Updates = true;
         public string Exclude = "", Time = "18:00", Frequency = "Off", Last = "", Selection = "";
         public int Weekday = 1, Keep = 5;

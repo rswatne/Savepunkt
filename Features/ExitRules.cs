@@ -80,11 +80,14 @@ partial class Savepunkt
                 var profile = ReadProfile(Path.Combine(store, pair.Key));
                 if (RuleId(profile) != rule.Selection) throw new IOException("Selection or options changed. Confirm the exit rule again.");
                 Say("Backing up " + profile.Name + " after exit…");
-                var result = await Task.Run(() => GameCopy(profile, new Scope(profile).Scan(), new Job()));
+                var result = await Task.Run(() => ProfileBackup(pair.Key, profile, new Scope(profile).Scan(), new Job(), "", true));
                 Say(profile.Name + "   ·   " + result.Split('\n')[0]);
                 if (tray != null && tray.Visible) tray.ShowBalloonTip(4500, "Savepunkt", result.Split('\n')[0], System.Windows.Forms.ToolTipIcon.Info);
             }
-            catch (Exception e) { Say("Exit rule stopped · " + e.Message); }
+            catch (Exception e) {
+                Say("Exit rule stopped · " + e.Message);
+                if (tray != null && tray.Visible) tray.ShowBalloonTip(5000, "Exit backup stopped", e.Message, System.Windows.Forms.ToolTipIcon.Warning);
+            }
             finally { if (occupied) { occupied = false; Get<Grid>("Main").IsEnabled = true; } }
         }
     }
@@ -101,7 +104,7 @@ partial class Savepunkt
         Act(row, "Set exit rule", () =>
         {
             if (!Directory.Exists(p.Target) || new Scope(p).Roots.Length == 0) throw new IOException("Save a selection and destination first.");
-            var choose = new Microsoft.Win32.OpenFileDialog { Filter = "Game executable|*.exe", Title = "Choose a game to watch. Savepunkt will never launch it." };
+            var choose = new Microsoft.Win32.OpenFileDialog { Filter = "Game executable|*.exe", Title = "Choose a game to watch. Launching requires separate confirmation." };
             if (choose.ShowDialog(owner) != true) return;
             if (MessageBox.Show(owner, "Back up " + p.Name + " to\n" + p.Target + "\nafter the last instance of\n" + choose.FileName + "\nexits? Leave Savepunkt running. Portable rules need confirmation each session.", "Automatic backup", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             WriteRule(file, new ExitRule { Program = choose.FileName, Selection = RuleId(p), Running = GameRunning(choose.FileName) == true }); approvedRules.Add(key); refresh();

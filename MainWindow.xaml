@@ -23,7 +23,8 @@
 <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='TrackPlate' Property='Background' Value='{DynamicResource tone87FFFFFF}'/></Trigger>
 <Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='TrackPlate' Property='Background' Value='{DynamicResource toneC2FFFFFF}'/></Trigger>
 </ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
-<Button Style='{StaticResource Nav}' Name='Settings' Tag='&#xE713;'>Settings</Button></StackPanel>
+<Button Style='{StaticResource Nav}' Name='Settings' Tag='&#xE713;'>Settings</Button>
+<Button Name='Donate' Background='{DynamicResource tone5F50D4}' Foreground='White' Padding='12,8' Margin='6,6,6,2' FontWeight='SemiBold' AutomationProperties.Name='Donate with PayPal'>♡   Donate</Button></StackPanel>
 <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
 <StackPanel>
 <Border CornerRadius='20' BorderThickness='1' BorderBrush='{DynamicResource toneEFFFFFFF}' Background='{DynamicResource tone9EFFFFFF}' Padding='14,13'><DockPanel><TextBlock Width='32' Foreground='{DynamicResource tone503BC3}' FontFamily='Segoe MDL2 Assets' FontSize='17' VerticalAlignment='Center' Text='&#xE74E;'/><TextBlock Foreground='{DynamicResource tone372986}' FontWeight='SemiBold'>Backup</TextBlock></DockPanel></Border>
