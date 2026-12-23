@@ -155,7 +155,7 @@ static void TestFrame(){TestSettings();
  var grid=Get<Grid>("Main");
  foreach(var width in new[]{960,1160}){
  grid.Measure(new Size(width,620));grid.Arrange(new Rect(0,0,width,620));grid.UpdateLayout();
- foreach(var name in new[]{"Special","Personal","Library","Overview","History","Profiles","Apps","Start","Fast","Scan","Extra","AddFiles","Sort","Watch","Reinstall","Preview","Target","Db","Custom","Recover","Settings"}){
+ foreach(var name in new[]{"FindGames","Personal","Library","Overview","History","Profiles","Apps","Start","Extra","AddFiles","Sort","Reinstall","Preview","Target","Recover","Settings"}){
  var b=Get<Button>(name);if(b.ActualWidth<45||b.ActualHeight<20)throw new Exception("Layout "+name);
  }
  }

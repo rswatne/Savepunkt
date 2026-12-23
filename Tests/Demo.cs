@@ -12,21 +12,26 @@ partial class Savepunkt {
 #if DEMO
 static void LibraryDemo(){
  var d=BuildLibrary();
- var outer=(FrameworkElement)d.Content;
+
  var host=(StackPanel)((StackPanel)d.FindName("Body")).Children.OfType<StackPanel>().Last();
  foreach(var name in new[]{"Sky Harbor","Northern Trails"}){
   var p=CurrentProfile(name);p.Target=@"E:\Game Backups";p.Favorite=name=="Sky Harbor";
   GameCard(d,host,name,p,new Job(),()=>{});
  }
+ RenderDialog(d,"Library",840,820);
+ RenderDialog(FindGamesWindow(new string[0],new string[0]),"Find-games",720,685);
+}
+static void RenderDialog(Window d,string label,int width,int height){
+ var outer=(FrameworkElement)d.Content;
  d.Content=null;
- var frame=new Border{Width=840,Height=820,Child=outer,Background=Paint("DCE7FC")};
+ var frame=new Border{Width=width,Height=height,Child=outer,Background=Paint("DCE7FC")};
  frame.Resources.MergedDictionaries.Add(d.Resources);
  System.Windows.Documents.TextElement.SetForeground(frame,Paint("19243F"));
  System.Windows.Documents.TextElement.SetFontSize(frame,14);
- frame.Measure(new Size(840,820));frame.Arrange(new Rect(0,0,840,820));frame.UpdateLayout();
- var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(840,820,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+ frame.Measure(new Size(width,height));frame.Arrange(new Rect(0,0,width,height));frame.UpdateLayout();
+ var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(width,height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
  bmp.Render(frame);var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
- using(var file=File.Create("outputs/Library-"+(night?"dark":"light")+".png"))png.Save(file);
+ using(var file=File.Create("outputs/"+label+"-"+(night?"dark":"light")+".png"))png.Save(file);
 }
 static void Demo(){
  LibraryDemo();

@@ -8,7 +8,7 @@ Savepunkt.csproj is the Visual Studio entry point and version source. The net48 
 | Layout and glass styles | MainWindow.xaml, App.xaml, Views/*.xaml |
 | Colors and Windows chrome | Themes/Light.xaml, Dark.xaml, Theme.cs |
 | Selection, custom files, profiles | Features/CustomSources.cs, SourceTree.cs, SourceList.cs, Profiles.cs |
-| Discovery | Features/GameDatabase.cs, GameLibrary.cs, SaveDetector.cs, Applications.cs |
+| Discovery | Features/FindGames.cs, GameDatabase.cs, GameLibrary.cs, SaveDetector.cs, Applications.cs |
 | Preview and progress | Core/Plan.cs, Features/Preview.cs |
 | Copy and restore | Core/BackupEngine.cs, RestoreEngine.cs, Paths.cs, SmartBackup.cs |
 | ZIP, comparison and cleanup | Core/ZipExport.cs, Verification.cs, Features/Retention.cs |

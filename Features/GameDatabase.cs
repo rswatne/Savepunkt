@@ -32,19 +32,6 @@ partial class Savepunkt
         if (Number(id)) return titles.TryGetValue(id, out title) ? title + " · " + id : "Game ID " + id;
         return name;
     }
-    static async void Database()
-    {
-        var panel = Get<Grid>("Main"); panel.IsEnabled = false;
-        try
-        {
-            Say("Checking local folders against the game database…");
-            var hits = await Task.Run(() => titles.Keys.Where(p => p.Contains("\\") && Directory.Exists(p) && !LinkedParent(p)).OrderBy(Label).ToArray());
-            foreach (var p in hits) Add(p, false);
-            Say(hits.Length + " possible matches. Review the contents before copying entire folders.");
-        }
-        catch (Exception e) { Say(e.Message); }
-        finally { panel.IsEnabled = true; }
-    }
     static Dictionary<string, string> known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     static string[] Locations(string roaming, string pub, string data, string steam)
     {

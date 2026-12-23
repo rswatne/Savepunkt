@@ -16,6 +16,15 @@ static void RunBackupTests(){
  var hits=Find(new[]{p},new List<string>());
  if(hits.Single()!=d||!Copy(p+"\\out",hits,t=>{}).StartsWith("1 of 1"))throw new Exception();
  if(File.ReadAllText(Directory.GetFiles(p+"\\out","*.sav",SearchOption.AllDirectories).Single())!="test")throw new Exception();
+ var dbOnly=Directory.CreateDirectory(p+@"\DatabaseOnly").FullName;
+ titles[dbOnly]="Sample game";titles[d]="Existing match";
+ var merged=ScanMatches(new[]{Path.Combine(p,"Game")},new List<string>(),true);
+ Require(merged.Length==2&&merged.Contains(d)&&merged.Contains(dbOnly),"Database match and deduplication");
+ Require(ScanMatches(new[]{Path.Combine(p,"Game")},new List<string>(),false).Single()==d,"Scoped scan");
+ titles.Remove(dbOnly);titles.Remove(d);
+ var chooser=FindGamesWindow(new[]{p},new[]{p});
+ chooser.Measure(new Size(720,625));chooser.Arrange(new Rect(0,0,720,625));
+ Require(((StackPanel)chooser.FindName("Body")).Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Sum(x=>x.Children.Count)==6,"Six scan choices");
  var loc=Locations(p+@"\a",p+@"\b",p+@"\c",p+@"\steam");
  foreach(var l in loc)File.WriteAllText(Directory.CreateDirectory(l+@"\123\456\remote").FullName+@"\slot","data");
  var extra=Directory.CreateDirectory(p+@"\other\3DMGAME").FullName;

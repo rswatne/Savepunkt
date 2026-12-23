@@ -16,10 +16,11 @@ try {
       & "$PSScriptRoot\bin\Demo\net48\Savepunkt.exe" $mode
       if($LASTEXITCODE){throw "Demo failed ($mode)"}
       $actual="outputs\Savepunkt-1.0-$mode.png"
-      $reference="$PSScriptRoot\docs\Savepunkt-1.3.0-$mode.png"
+      $reference="$PSScriptRoot\docs\Savepunkt-1.3.1-$mode.png"
       if((Get-FileHash $actual).Hash -ne (Get-FileHash $reference).Hash){throw "Review $mode rendering on this PC. Pixel output depends on fonts and DPI."}
       if((Get-FileHash "outputs\Library-$mode.png").Hash -ne (Get-FileHash "$PSScriptRoot\docs\Library-$mode.png").Hash){throw "Review library rendering in $mode"}
-      Write-Host "$mode matches both 1.3.0 demos"
+      if((Get-FileHash "outputs\Find-games-$mode.png").Hash -ne (Get-FileHash "$PSScriptRoot\docs\Find-games-$mode.png").Hash){throw "Review Find games in $mode"}
+      Write-Host "$mode matches the 1.3.1 demos"
     }
   }
 } finally {

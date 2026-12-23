@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- Grouped six search tools under Find games and simplified the Backup toolbar.
+- Integrated local database matches in Quick scan and Deep scan, with duplicate paths removed.
+
 ## 1.3.0
 
 - Added Game Library with custom covers, profile backups, health checks and a save timeline.
