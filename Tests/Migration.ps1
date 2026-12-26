@@ -81,6 +81,18 @@ try {
   if($testTask -and (Get-ScheduledTask -TaskName $task).Actions[0].Execute -ne "$new\Savepunkt.exe"){throw 'Scheduled task was not moved'}
   Invoke-FixtureSetup $new 'inplace'
   if(!(Test-Path "$new\Savepunkt.exe")){throw 'In-place failed'}
+  # A development version with a higher number must be replaced as well.
+  $higher="$base\higher.exe"
+  powershell.exe -NoProfile -Command "Add-Type -OutputType ConsoleApplication -OutputAssembly '$higher' -TypeDefinition '[assembly: System.Reflection.AssemblyFileVersion(""9.0.0.0"")] class P { static void Main() {} }'"
+  if((Get-Item $higher).VersionInfo.FileVersion -ne '9.0.0.0'){throw 'Higher version fixture'}
+  # Windows may still be scanning the file that was just installed.
+  for($try=1;;$try++){
+    try{Copy-Item $higher "$new\Savepunkt.exe" -Force -ErrorAction Stop;break}
+    catch [IO.IOException]{if($try -ge 20){throw};Start-Sleep -Milliseconds 500}
+  }
+  Invoke-FixtureSetup $new 'lowerversion'
+  if((Get-FileHash "$new\Savepunkt.exe").Hash -ne (Get-FileHash "$repo\bin\Release\net48\Savepunkt.exe").Hash){throw 'Setup kept the higher version'}
+  Write-Host 'Replaced a higher version number.'
   Write-Host 'Verified move, portable guard, user file, login, shortcut and in-place upgrade.'
 } finally {
   foreach($dir in $new,$old){

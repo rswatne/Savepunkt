@@ -17,7 +17,7 @@ partial class Savepunkt
         public bool Updates = true, GuideShown;
         public string Exclude = "", Time = "18:00", Frequency = "Off", Last = "", Selection = "";
         public int Weekday = 1, Keep = 5;
-        // Schedules saved before 1.5.0 have ByProfile off and keep using the active selection.
+        // Schedules from development versions have ByProfile off and keep using the active selection.
         public bool ByProfile, AllProfiles = true, Background = true, CatchUp = true;
         public List<string> Profiles = new List<string>();
         public List<DriveRule> DriveRules = new List<DriveRule>();

@@ -1,4 +1,4 @@
-# Savepunkt 1.5.0
+# Savepunkt 1.0.0
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -6,9 +6,9 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.5.0-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.0.0-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.5.0-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.0.0-dark.png)
 
 ## Quick guide
 
@@ -18,7 +18,7 @@ Savepunkt opens a four-step guide the first time it starts without saved profile
 
 A **profile** remembers what to back up and where. Protection status, schedules, Live Backup and notices about connected drives work for saved profiles. **Back up** on the Backup page copies the ticked sources once.
 
-## Game library · 1.4.0
+## Protection and game tools
 
 Create a named profile under **My profiles** and make a first backup. Open **Game library** and choose a profile.
 
@@ -41,11 +41,11 @@ Choose **Cracked Games → GTA VI · VODKA** or use Quick scan or Deep scan. Sav
 
 ![Find games](docs/Find-games-light.png)
 
-## Game library in 1.3.0
+## Game library
 
 Select the files and folders for a game, choose a destination and save a named profile in **My profiles**. Open **Game library** to see each profile, including older profiles. The **Cover** button links local artwork. Favorites appear first. **Back up** uses the saved selection and destination independently of the current main list.
 
-![Game library with sample profiles](docs/Library-1.5.0-dark.png)
+![Game library with sample profiles](docs/Library-1.0.0-dark.png)
 
 **Backup Health** reads the sources and latest matching backup when the library opens or refreshes. Protected means the selected paths and their SHA-256 digests match the stored files and index. Other states flag changes, missing backups, damage or inaccessible sources. This check can take time on large collections.
 
@@ -59,11 +59,11 @@ Select the files and folders for a game, choose a destination and save a named p
 
 **My profiles** supports rename, duplicate, favorite, update, delete and JSON import/export. To edit, load the profile and adjust your list, then use Update from current list. Right-click a source for Remove from list. Deleting a profile removes its exit rule, leaving source files and backups intact. Exported profiles contain unencrypted paths. Import only trusted JSON. No exit rules are imported.
 
-## Personal files and folders in 1.2.0
+## Personal files and folders
 
 On Backup, choose **Add folder** for a whole folder or **Add files** for individual files. Hold Ctrl or Shift for multiple files. You can also drop files and folders together from Explorer. Each file gets its own row. Show expands folders for finer selection. Selecting a whole folder includes its contents, including previously unchecked children. Use Preview to check exclusions and overlapping sources. Files are stored once per path. Profiles remember individual file paths. Save Detector watches folders only.
 
-## What's new in 1.1.0
+## Dashboard and backup tools
 
 Open **Dashboard** in the sidebar for free space, recent activity, the active profile, schedule and backup tools. **Settings → Backups → Backup options** opens the same preferences. Backups are still ordinary folders with Savepunkt.tsv indexes.
 
@@ -93,7 +93,7 @@ Open **Dashboard → Edit schedule** or **Settings → Backup options → Edit s
 - Drives that are away are skipped and get their copy later. See Backup drives.
 - **Current selection on the Backup page** works as in earlier versions. Savepunkt must stay open, and changing the selection, filters or destination requires saving the schedule again.
 
-Schedules from 1.4.2 continue unchanged until you save a new one. There is one attempt per planned time. The last result is shown on Dashboard. Save the schedule again after moving a standalone EXE. Setup updates the task when it moves an installation and removes it on uninstall, but only for the account running Setup. Other accounts must save or turn off their own schedule. Portable mode never adds a Windows task.
+Schedules from development versions continue unchanged until you save a new one. There is one attempt per planned time. The last result is shown on Dashboard. Save the schedule again after moving a standalone EXE. Setup updates the task when it moves an installation and removes it on uninstall, but only for the account running Setup. Other accounts must save or turn off their own schedule. Portable mode never adds a Windows task.
 
 At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. At the top of **Settings**, use **Startup and system tray** to start Savepunkt at Windows sign-in, start hidden, minimize to the tray or hide on X. Changes are saved immediately. The sign-in schedule also enables startup. Double-click the tray icon to restore the window. Right-click and choose Exit to quit. Disable both startup and sign-in backup before moving the EXE. Portable mode disables sign-in registration and requires re-enabling schedules each session.
 
@@ -129,7 +129,7 @@ Drives are recognized by their file system serial number, which changes when a d
 
 ### Running copies and saved results
 
-Savepunkt runs once per settings folder. Starting it again shows the open window. A portable copy with its own Data folder can run beside the installed app. Version 1.4.2 and earlier do not take part in this check, so close them first.
+Savepunkt runs once per settings folder. Starting it again shows the open window. A portable copy with its own Data folder can run beside the installed app. Development versions up to 1.4.2 do not take part in this check, so close them first.
 
 Backups made from a named profile save their latest result for each destination in a results-profil file beside the profile. It contains unencrypted paths, the drive label and the volume identity. Deleting the profile in My profiles removes the file.
 
@@ -139,13 +139,13 @@ Open **Settings → Updates** or **Dashboard → Check for updates** for a manua
 
 Choose **Update now** to download a newer stable release and restart Savepunkt, or **Remind me later** to dismiss the notice until the next launch. Settings and Dashboard also offer **View release**. Startup checks are silent when offline or already up to date.
 
-Savepunkt checks the downloaded file against SHA256SUMS.txt from the same GitHub release and checks its Windows version before launch. This detects corruption and relies on the release publisher for authenticity. Installed copies use Setup. Portable and standalone copies need a writable app folder and replace only the executable, preserving its filename and keeping the old version as a .previous file. You can remove that file after a successful restart. Close other instances before updating. Users of 1.3.4 or earlier must download a newer release manually once.
+Savepunkt checks the downloaded file against SHA256SUMS.txt from the same GitHub release and checks its Windows version before launch. This detects corruption and relies on the release publisher for authenticity. Installed copies use Setup. Portable and standalone copies need a writable app folder and replace only the executable, preserving its filename and keeping the old version as a .previous file. You can remove that file after a successful restart. Close other instances before updating. Development versions up to 1.4.2 have higher numbers than 1.0.0, so they do not offer it. Download and run Setup once.
 
-## Changes in 1.0.2
+## Changes in development version 1.0.2
 
 Light mode uses softer blue and lavender gradients. Nordic Blue accents adapt to both light and dark mode. The backup format is unchanged. See the [changelog](CHANGELOG.md).
 
-## Changes in 1.0.1
+## Changes in development version 1.0.1
 
 Settings includes a Support Savepunkt card. Donate with PayPal opens an external page in your default browser. The button stays disabled when no valid donation URL is configured at build time. The donation page uses NOK.
 
@@ -179,7 +179,7 @@ Open Savepunkt.csproj in Visual Studio 2022 with the .NET desktop workload, or u
 ~~~powershell
 .\build.ps1                  # Incremental build to bin/Release/net48/Savepunkt.exe
 .\test.ps1                   # Regression suite on a local NTFS drive
-.\test.ps1 -Visual           # Also compare both demo images against 1.4.0
+.\test.ps1 -Visual           # Also compare both demo images against the references in docs
 .\package.ps1 -PortableOnly  # Rebuild only the portable ZIP
 .\package.ps1                # Full distribution, requires Inno Setup 6
 .\release.ps1                # Verify local distribution hashes without publishing

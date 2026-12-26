@@ -38,7 +38,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 #ifndef MoveChild
 Source: "..\obj\MoveChild.exe"; Flags: dontcopy
 #endif
-Source: "..\bin\Release\net48\Savepunkt.exe"; DestDir: "{app}"
+; Development versions had higher numbers, so never keep an existing file for its version.
+Source: "..\bin\Release\net48\Savepunkt.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "Savepunkt-LICENSE.txt"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\Savepunkt"; Filename: "{app}\Savepunkt.exe"

@@ -1,13 +1,18 @@
 # Changelog
 
-## 1.5.0
+## 1.0.0
+
+First official release. Earlier numbers, up to 1.4.2, were development versions and are listed below. Their backups, profiles and settings keep working.
+
+The version number is lower than in the development versions, so they do not offer this release as an update. Download Setup once and install it over the existing app.
 
 - Connect a backup drive to update the copies waiting for it. Savepunkt asks by default, or backs up automatically for drives you choose in Dashboard → Backup drives.
 - Follow a backup drive to a new letter and update the affected profiles without losing their confirmations.
 - Live Backup, exit rules and schedules refuse a different drive that uses a remembered letter. Back up now on Dashboard copies only to destinations that need it.
 - Schedule all or selected profiles, also while Savepunkt is closed, through a Windows task that needs no administrator approval. Unchanged profiles are skipped and missed times can be caught up.
-- Edit the schedule in its own window from Dashboard or Backup options. Schedules from 1.4.2 keep working until you save a new one.
+- Edit the schedule in its own window from Dashboard or Backup options. Schedules from development versions keep working until you save a new one.
 - Closing Savepunkt during an automatic drive backup waits until it is finished.
+- Setup replaces an installed development version, also when that one has a higher version number.
 - Setup moves the Windows task with the installation and removes it on uninstall.
 - Dashboard opens with a protection status for every saved profile, with one suggested action per warning. Existing tools are still below it.
 - Quick guide shows the four steps to a first backup and which are done. It opens on the first start without profiles and stays available in the sidebar.
@@ -19,6 +24,10 @@
 - Save the latest result per profile and destination, with the drive's volume identity. Backup folders and existing settings are unchanged.
 - Packaging also creates an unpacked portable folder and stops if that folder contains other files.
 - Write SHA256SUMS.txt with LF line endings so sha256sum can check it directly. No app changes.
+
+## Development versions
+
+Built before the official 1.0.0. The version numbers were restarted afterwards.
 
 ## 1.4.2
 
