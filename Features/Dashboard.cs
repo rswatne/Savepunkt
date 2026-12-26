@@ -40,7 +40,7 @@ partial class Savepunkt
         };
         d.Loaded += (s, e) => refresh(); d.Closed += (s, e) => { closed = true; cancel.Cancel(); };
 
-        Note(b, "Current selection", true);
+        Title(b, "Current selection", "What is ticked on the Backup page right now. The status above covers saved profiles only.");
         var cards = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 }; b.Children.Add(cards);
         foreach (var item in new[] { new[] { "Selected sources", Selected().Length.ToString() }, new[] { "Free space", Free(dest) < 0 ? "Unavailable" : SizeText(Free(dest)) }, new[] { "Schedule", prefs.Frequency == "Daily" || prefs.Frequency == "Weekly" ? prefs.Frequency + " " + prefs.Time : prefs.Frequency } })
         {
@@ -60,7 +60,7 @@ partial class Savepunkt
         Act(tools, "Open backup", () => { var root = Pick(); if (root != null) ToolsFor(d, root); }, true);
         Act(tools, "Storage management", () => Cleanup(d));
         Act(tools, "Installed games", () => { d.Close(); Games(null); });
-        Note(b, "Automation and filters", true);
+        Title(b, "Automation and filters", "A schedule makes copies at set times. Backup drives controls what happens when a drive is connected. Backup options covers copy method and exclusions.");
         Note(b, (prefs.Smart ? "Smart Backup" : "Full copies") + "   ·   " + Patterns(prefs.Exclude).Length + " exclusion rules");
         var coming = prefs.ByProfile ? NextRun(prefs, DateTime.Now) : null;
         Note(b, ScheduleSummary(prefs) + (coming == null ? "" : "   ·   Next " + coming.Value.ToString("dddd HH:mm")));
@@ -88,7 +88,7 @@ partial class Savepunkt
         }
         Mark(top, safe ? Shield.Protected : Shield.Attention, 26);
         var words = new StackPanel(); top.Children.Add(words);
-        Note(words, Headline(list), true).FontSize = 20;
+        Title(words, Headline(list), "Protected means the latest copy on every backup drive matches your files by name, size and time. Verify all files also reads the content of the copies.").FontSize = 20;
         Note(words, list.Count == 0 ? "Save a profile to see whether its files are backed up." : "Quick check of names, sizes and times at " + DateTime.Now.ToString("HH:mm") + ".");
         if (list.Count == 0) Act(host, "Create a profile", () => { d.Close(); Profiles(); }, true);
         bool primary = true;
@@ -147,7 +147,8 @@ partial class Savepunkt
     static bool BackUpProfile(Window d, string file, Profile p, string note = null, string[] only = null)
     {
         var scope = new Scope(p); var roots = scope.Roots;
-        if (roots.Length == 0 || string.IsNullOrEmpty(p.Target)) throw new Exception("Update the profile with sources and destination.");
+        if (roots.Length == 0) throw new Exception("Nothing is selected in this profile. Select sources on the Backup page, then choose Update from current list in My profiles.");
+        if (string.IsNullOrEmpty(p.Target)) throw new Exception("Update the profile with sources and destination.");
         if (MessageBox.Show(d, (note == null ? "" : note + ".\n\n") + "Back up these sources to " + (only == null ? p.Target : string.Join(" and ", only)) + "?\n\n" + string.Join("\n", roots.Take(10)) + (roots.Length > 10 ? "\nAnd " + (roots.Length - 10) + " more" : "") + "\n\nClose the game first.", "Back up " + p.Name, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return false;
         RunTool(d, "Back up " + p.Name, j => ProfileBackup(file, p, scope.Scan(), j, "", false, only).Split('\n').ToList());
         return true;

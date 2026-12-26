@@ -18,6 +18,7 @@ partial class Savepunkt
     {
         Get<Button>("RefreshSizes").Click += (s, e) => { foreach (var c in Items()) QueueSize(c); RefreshSelectionSize(Selected()); };
 
+        SetupHelp();
         Get<Button>("Library").Click += (s, e) => Library();
         Get<Button>("Profiles").Click += (s, e) => Profiles();
         Get<Button>("Personal").Click += (s, e) => Personal();

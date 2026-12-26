@@ -10,6 +10,14 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 ![Nordic Blue in dark mode](docs/Savepunkt-1.5.0-dark.png)
 
+## Quick guide
+
+Savepunkt opens a four-step guide the first time it starts without saved profiles. Choose what to back up, choose a destination, save a profile and make the first backup. Finished steps are ticked. Open it again with **Quick guide** in the sidebar. Hover over or click a question mark to read what a setting does.
+
+![Quick guide](docs/Quick-guide-light.png)
+
+A **profile** remembers what to back up and where. Protection status, schedules, Live Backup and notices about connected drives work for saved profiles. **Back up** on the Backup page copies the ticked sources once.
+
 ## Game library · 1.4.0
 
 Create a named profile under **My profiles** and make a first backup. Open **Game library** and choose a profile.
@@ -112,6 +120,7 @@ Keep Savepunkt running, for example in the tray. When a drive with your backups 
 - By default it asks first. If the window is hidden, a notification appears and the question waits until you open Savepunkt. Only copies on that drive are updated.
 - **Always back up to this drive automatically** skips the question. Change it per drive in **Dashboard → Backup drives**, where you can also turn the question off. Portable mode always asks.
 - A scheduled backup that finds a drive missing copies to the other destinations and remembers what is waiting. Waiting copies are offered when the drive returns or the next time you open Savepunkt.
+- Only saved profiles are checked. Select sources on the Backup page before saving a profile. Savepunkt warns if nothing is selected.
 - Closing Savepunkt during an automatic drive backup waits until the backup is finished.
 - If the drive gets a new letter, Savepunkt offers to update the destination in the affected profiles. With automatic backup on, it updates them without asking.
 - Automatic copies, including Live Backup and exit rules, refuse a different drive that uses a remembered letter. Use **Back up** in Game library once to accept a replacement drive.

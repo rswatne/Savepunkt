@@ -29,6 +29,7 @@ partial class Savepunkt
         public DateTime? Last;
         public Fix Fix = Fix.BackUp;
     }
+    static bool NothingSelected(Profile p) { return new Scope(p).Roots.Length == 0; }
     static DateTime? ResultTime(string text)
     {
         DateTime time;
@@ -137,7 +138,7 @@ partial class Savepunkt
             status.Drives = checks.Where(x => x.Current).Select(x => x.Volume).Distinct(CI).Count();
             if (plan.Errors.Count > 0 || plan.Files.Length == 0)
             {
-                status.Message = plan.Files.Length == 0 && plan.Errors.Count == 0 ? "No files found in the selected sources" : "Some source files are missing or unavailable";
+                status.Message = scope.Roots.Length == 0 ? "Nothing is selected in this profile" : plan.Files.Length == 0 && plan.Errors.Count == 0 ? "No files found in the selected sources" : "Some source files are missing or unavailable";
                 status.Fix = Fix.Profiles;
                 return status;
             }

@@ -14,7 +14,7 @@ partial class Savepunkt
     public class Options
     {
         public bool Smart, Tray, CloseToTray, StartWithWindows, StartHidden;
-        public bool Updates = true;
+        public bool Updates = true, GuideShown;
         public string Exclude = "", Time = "18:00", Frequency = "Off", Last = "", Selection = "";
         public int Weekday = 1, Keep = 5;
         // Schedules saved before 1.5.0 have ByProfile off and keep using the active selection.

@@ -38,6 +38,7 @@ static void ScheduleDemo(){
  RenderDialog(DriveWindow(drive,waiting),"Drive-connected",560,470);
  foreach(var file in Saved().Take(1))ChangeResult(file,@"E:\Game Backups",drive,x=>x.Success=DateTime.Today.AddHours(18).ToUniversalTime().ToString("o"));
  RenderDialog(DrivesWindow(),"Backup-drives",720,420);
+ var target=dest;dest=@"C:\Users\Public\Documents";foreach(var old in Saved())File.Delete(old);foreach(var old in Directory.GetFiles(store,"results-*"))File.Delete(old);RenderDialog(GuideWindow(),"Quick-guide",640,820);dest=target;
  store=live;prefs=options;
 }
 static void RenderDialog(Window d,string label,int width,int height){
@@ -53,6 +54,8 @@ static void RenderDialog(Window d,string label,int width,int height){
  using(var file=File.Create("outputs/"+label+"-"+(night?"dark":"light")+".png"))png.Save(file);
 }
 static void Demo(){
+ // Never render the owner's own history or profiles.
+ store=Directory.CreateDirectory(Path.GetFullPath("outputs/demo-data")).FullName;
  LibraryDemo();DashboardDemo();
  var settings=SettingsWindow();
  ((TextBlock)settings.FindName("StorePath")).Text=@"Portable mode is off" + "\n" + @"C:\Users\Demo\AppData\Local\Savepunkt";

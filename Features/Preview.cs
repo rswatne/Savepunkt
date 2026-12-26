@@ -85,6 +85,7 @@ partial class Savepunkt
             finally
             {
                 tick.Stop(); done = true; title.Text = summary; stats.Text = SizeText(job.VerifiedBytes) + " verified"; file.Text = report;
+                if (ReadyProfile() == null) file.Text += "\nThis was a single backup. Save the selection under My profiles to get a protection status, schedules and drive notices.";
                 try { Record(report, summary, job.VerifiedBytes); } catch { file.Text += "\nCould not save history."; }
                 Say(summary); pause.Visibility = cancel.Visibility = Visibility.Collapsed; close.Visibility = Visibility.Visible;
             }

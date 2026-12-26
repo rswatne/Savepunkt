@@ -29,6 +29,11 @@ partial class Savepunkt
         var p = new Profile { Name = "Status", Target = primary, Paths = new[] { source }, Rules = new Dictionary<string, bool> { { source, true } }, Filters = new Dictionary<string, string[]>(), Labels = new Dictionary<string, string>() };
         StoreProfile(p); string file = Saved().Single(); p = ReadProfile(file);
         Func<ProfileStatus> check = () => QuickStatus(file, p);
+        var chosen = p.Rules; Require(EmptyProfileWarning(p) == null, "Selected profile saves without a warning");
+        p.Rules = new Dictionary<string, bool>(); var none = check();
+        Require(NothingSelected(p) && EmptyProfileWarning(p).Contains("Status will not back up") && none.State != Shield.Protected && none.Message == "Nothing is selected in this profile" && none.Fix == Fix.Profiles, "Warn about a profile with nothing selected");
+        p.Rules = new Dictionary<string, bool> { { slot, true } }; Require(!NothingSelected(p), "A single selected file counts as a selection");
+        p.Rules = chosen;
         Func<Action<BackupResult>, bool> edit = change => SaveResult(file, primary, change);
 
         var now = check();
@@ -107,7 +112,7 @@ partial class Savepunkt
         var good = item(Shield.Protected, Fix.Nothing); var bad = item(Shield.Attention, Fix.BackUp);
         Require(Headline(new[] { good }) == "Your profile is protected" && Headline(new[] { good, good }) == "All 2 profiles are protected" && Headline(new[] { good, bad }) == "1 of 2 profiles are protected" && Headline(new ProfileStatus[0]).StartsWith("No profiles"), "Dashboard headline");
         var host = new StackPanel(); ShowStatus(null, host, new List<ProfileStatus> { good, bad, item(Shield.None, Fix.Profiles) }, () => { });
-        Require(Within<Button>(host).Select(x => (string)x.Content).SequenceEqual(new[] { "Verify all files", "Edit profile", "Back up now" }), "One action per warning");
+        Require(Within<Button>(host).Where(x => !(x.ToolTip is ToolTip)).Select(x => (string)x.Content).SequenceEqual(new[] { "Verify all files", "Edit profile", "Back up now" }), "One action per warning");
         var d = BuildDashboard(); d.ShowActivated = false; d.Show();
         UntilDesktop(() => Within<TextBlock>(d).Any(x => x.Text.StartsWith("Your profile")));
         var labels = Within<Button>(d).Select(x => x.Content as string).ToArray();

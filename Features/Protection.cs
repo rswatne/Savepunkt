@@ -23,7 +23,7 @@ partial class Savepunkt
         Note(b, "Checks size and modification times every 5 seconds when idle. Automatic copies pause for missing or sharply smaller files. Review the source before a manual backup.");
         var delay = LabeledInput(b, "Wait after the last change (5–3600 seconds)", options.Delay.ToString());
         var keep = LabeledInput(b, "Smart Cleanup · ordinary copies to keep per destination", options.Keep.ToString());
-        Note(b, "Destinations", true);
+        Title(b, "Destinations", "Every backup of this profile is copied to all destinations. If a drive is not connected, its copy waits until the drive is back.");
         Note(b, "Primary   ·   " + p.Target);
         Note(b, "Add another drive or a local OneDrive, Dropbox or Google Drive folder. Your sync app handles uploads. Copies include unencrypted paths and application inventory.");
         var targets = new StackPanel(); b.Children.Add(targets);

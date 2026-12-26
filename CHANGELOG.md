@@ -10,6 +10,9 @@
 - Closing Savepunkt during an automatic drive backup waits until it is finished.
 - Setup moves the Windows task with the installation and removes it on uninstall.
 - Dashboard opens with a protection status for every saved profile, with one suggested action per warning. Existing tools are still below it.
+- Quick guide shows the four steps to a first backup and which are done. It opens on the first start without profiles and stays available in the sidebar.
+- Question marks explain profiles, destinations, schedules, backup drives and protection status.
+- Warn before saving a profile with nothing selected, and show it on Dashboard and in My profiles.
 - A quick check compares names, sizes and times. Verify all files reads the latest copy of each profile and flags damaged ones.
 - Backups made with earlier versions are recognized. Drives are matched by volume identity, so another drive on the same letter is not mistaken for the backup drive.
 - Starting Savepunkt again shows the running window instead of opening a second copy. Installed and portable copies can still run side by side.

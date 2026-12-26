@@ -51,7 +51,7 @@ partial class Savepunkt
             if (hiddenLogin) { HideDesktop(); w.Opacity = 1; w.ShowInTaskbar = true; }
             timer.Start();
             Scheduled();
-            WatchDrives(); CheckDrives();
+            WatchDrives(); CheckDrives(); var guide = w.Dispatcher.BeginInvoke(new Action(ShowFirstGuide));
             if (prefs.Updates)
             {
                 var next = await CheckRelease();

@@ -18,7 +18,7 @@ partial class Savepunkt
         var hour = new TextBox { Text = prefs.Time, Padding = new Thickness(8), Background = Paint("F4F7FF"), Foreground = Paint("19243F"), CaretBrush = Paint("19243F"), ToolTip = "24-hour time, for example 18:30" }; b.Children.Add(hour);
         System.Windows.Automation.AutomationProperties.SetName(hour, "Time");
         var rest = new StackPanel(); b.Children.Add(rest);
-        Note(rest, "What to back up", true);
+        Title(rest, "What to back up", "Saved profiles can run while Savepunkt is closed, and unchanged ones are skipped. The current selection only runs while Savepunkt is open.");
         var notes = new StackPanel(); var profiles = ProfileList(notes);
         bool active = prefs.Frequency != "Off" && !prefs.ByProfile;
         var what = Choice(rest, new[] { EveryProfile, SomeProfiles, ActiveSelection }, active || profiles.Count == 0 ? ActiveSelection : prefs.ByProfile && !prefs.AllProfiles ? SomeProfiles : EveryProfile);

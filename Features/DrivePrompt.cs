@@ -132,6 +132,7 @@ partial class Savepunkt
     static Window DrivesWindow()
     {
         StackPanel b, a; var d = Sheet("Backup drives", out b, out a);
+        Title(b, "When a drive is connected", "A drive appears here after a saved profile has been backed up to it. Savepunkt must be running, for example in the tray. Nothing happens if the copies are up to date.");
         Note(b, "Choose what happens when a drive with your backups is connected while Savepunkt is running.");
         var volumes = Volumes(); var drives = RememberedDrives();
         if (drives.Count == 0) Note(b, "No drives yet. Back up a saved profile first.");

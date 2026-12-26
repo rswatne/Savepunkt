@@ -55,7 +55,7 @@ partial class Savepunkt
             {
                 var file = pair.Key; var p = pair.Value;
                 var card = Card(host); var title = new TextBox { Text = p.Name, Background = Paint("F4F7FF"), Foreground = Paint("19243F"), CaretBrush = Paint("19243F"), MaxLength = 64, Padding = new Thickness(7) }; card.Children.Add(title);
-                Note(card, p.Paths.Length + " listed   ·   " + (p.Target ?? "No destination"));
+                Note(card, p.Paths.Length + " listed   ·   " + (NothingSelected(p) ? "Nothing selected   ·   " : "") + (p.Target ?? "No destination"));
                 var actions = new WrapPanel(); card.Children.Add(actions);
                 Act(actions, "Load", () =>
                 {
@@ -66,6 +66,7 @@ partial class Savepunkt
                 Act(actions, "Duplicate", () => { p.Name += " (copy)"; StoreProfile(p); refresh(); });
                 Act(actions, "Update from current list", () =>
                 {
+                    if (!AllowEmpty(owner, CurrentProfile(p.Name))) return;
                     if (MessageBox.Show(owner, "Replace the saved selection and destination for " + p.Name + "? Its exit rule will be disabled.", "Update profile", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
                     var changed = CurrentProfile(p.Name); changed.Favorite = p.Favorite; changed.CoverFile = p.CoverFile; ForgetRule(file); StoreProfile(changed, file); refresh();
                 });

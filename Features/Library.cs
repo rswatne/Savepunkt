@@ -15,6 +15,7 @@ partial class Savepunkt
     {
         StackPanel b, a; var d = Sheet("Game library", out b, out a);
         d.Width = Math.Min(840, SystemParameters.WorkArea.Width); d.Height = Math.Min(770, SystemParameters.WorkArea.Height);
+        Title(b, "Your saved profiles", HelpProfile);
         Note(b, "Each named profile is a library entry. Health checks compare selected files against the latest matching snapshot.", false);
         var tools = new WrapPanel(); b.Children.Add(tools);
         Act(tools, "Create or edit profiles", () => { d.Close(); Profiles(); }, true);
