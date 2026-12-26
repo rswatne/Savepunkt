@@ -110,6 +110,8 @@ partial class Savepunkt
                     cancel.Token.ThrowIfCancellationRequested();
                     CheckStorage();
                     SaveProfile(activeName, "session.json");
+                    // The new copy waits for this one to exit instead of showing it.
+                    if (instance != null) instance.StopListening();
                     if (setup)
                         StartUpdateProcess(staged, "/SILENT /NORESTART /NOCLOSEAPPLICATIONS /SAVEUPDATE=1 /DIR=\"" + folder + "\"");
                     else SwapUpdate(current, staged, path => StartUpdateProcess(path, ""));
@@ -120,6 +122,7 @@ partial class Savepunkt
                 finally
                 {
                     running = false;
+                    if (!ready) ListenForLaunch();
                     dialog.Close();
                 }
             };

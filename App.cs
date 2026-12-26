@@ -24,6 +24,9 @@ partial class Savepunkt
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = english;
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = english;
         try { StartStorage(); } catch (Exception ex) { MessageBox.Show(ex.Message, "Savepunkt"); return; }
+#if !TESTS && !DEMO && !CHECK
+        if (!StartInstance(args)) return;
+#endif
         night = args.Length == 0 || args[0] == "--scheduled" ? ReadTheme() : args[0] == "dark"; w = (Window)ReadWindow("MainWindow"); if (portable) w.Title += "  ·  Portable"; Theme(w); InitTheme(); Setup();
 #if DEMO
  Demo();new Detector().DemoView();
@@ -56,7 +59,8 @@ partial class Savepunkt
 #if TESTS
  RunWindowTests();
 #else
-        Desktop(args); w.Closed += (s, e) => w.Dispatcher.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority.Background); w.Show(); System.Windows.Threading.Dispatcher.Run();
+        Desktop(args); w.Closed += (s, e) => w.Dispatcher.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority.Background); w.Show(); ListenForLaunch(); System.Windows.Threading.Dispatcher.Run();
+        if (instance != null) instance.Dispose();
 #endif
 #endif
     }

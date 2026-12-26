@@ -78,7 +78,7 @@ partial class Savepunkt
                 Act(actions, "Delete", () =>
                 {
                     if (MessageBox.Show(owner, "Delete the profile " + p.Name + " and its rule? Backups and source files remain.", "Delete profile", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
-                    CheckStorage(); ForgetRule(file); File.Delete(file); refresh();
+                    CheckStorage(); ForgetRule(file); File.Delete(file); ForgetResults(file); refresh();
                 });
             }
         }; refresh();

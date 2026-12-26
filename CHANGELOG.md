@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Starting Savepunkt again shows the running window instead of opening a second copy. Installed and portable copies can still run side by side.
+- Save the latest result per profile and destination, with the drive's volume identity, in preparation for protection status in 1.5.0. Backup folders and existing settings are unchanged.
 - Packaging also creates an unpacked portable folder and stops if that folder contains other files.
 - Write SHA256SUMS.txt with LF line endings so sha256sum can check it directly. No app changes.
 

@@ -50,6 +50,16 @@ partial class Savepunkt
     static string ProfileBackup(string file, Profile p, Plan plan, Job job, string label = "", bool automatic = false)
     {
         var policy = OptionsFor(file);
+        try { CheckProfileBackup(file, p, plan, policy, automatic); }
+        catch (IOException ex)
+        {
+            foreach (var target in new[] { p.Target }.Concat(policy.Extra).Distinct(CI)) SaveFailure(file, target, ex.Message);
+            throw;
+        }
+        return CopyProfile(file, p, plan, policy, job, label);
+    }
+    static void CheckProfileBackup(string file, Profile p, Plan plan, Policy policy, bool automatic)
+    {
         string key = Path.GetFileName(file);
         if (automatic)
         {
@@ -62,6 +72,13 @@ partial class Savepunkt
         }
         if (policy.Extra.Count > 0 && (policy.Selection != RuleId(p) || (portable && !confirmedPolicies.Contains(key))))
             throw new IOException("Confirm extra destinations in Protection before backing up.");
+    }
+    static string CopyProfile(string file, Profile p, Plan plan, Policy policy, Job job, string label)
+    {
+        string key = Path.GetFileName(file), selection = RuleId(p), fingerprint = null;
+        // Taken before copying, so an edit made during the backup shows as a change later.
+        try { fingerprint = Fingerprint(plan); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        bool saved = true;
         Dictionary<string,string> primary = null;
         var failures = new List<string>();
         foreach (var target in new[] { p.Target }.Concat(policy.Extra).Distinct(CI))
@@ -80,12 +97,19 @@ partial class Savepunkt
                 if (primary == null) primary = map;
                 else if (CompareIndexes(primary, map).Count != 1) throw new IOException("Files changed between destinations.");
                 SafeWrite(job.Root, StampFile, Json().Serialize(new SnapshotStamp { ProfileKey = key, Label = label }));
+                saved &= SaveResult(file, target, x =>
+                {
+                    x.Success = x.Attempt; x.Error = null; x.Folder = Path.GetFileName(job.Root);
+                    x.Files = plan.Files.Length; x.Bytes = job.VerifiedBytes;
+                    x.Selection = selection; x.Fingerprint = fingerprint;
+                });
             }
             catch (OperationCanceledException) { throw; }
-            catch (Exception ex) { failures.Add(target + "   " + ex.Message); }
+            catch (Exception ex) { saved &= SaveFailure(file, target, ex.Message); failures.Add(target + "   " + ex.Message); }
         }
         if (failures.Count != 0) throw new IOException("Backup incomplete. Check History.\n" + string.Join("\n", failures));
-        return plan.Files.Length + " files verified per destination\n" + string.Join("\n", new[] { p.Target }.Concat(policy.Extra));
+        return plan.Files.Length + " files verified per destination\n" + string.Join("\n", new[] { p.Target }.Concat(policy.Extra))
+            + (saved ? "" : "\nThe backup is complete, but its status could not be saved.");
     }
     static string[] ExpiredCopies(string target, string key, int keep)
     {

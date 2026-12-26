@@ -87,6 +87,12 @@ Storage management protects the newest N backup folders across all profiles at t
 
 Installed games checks Steam manifests, Epic manifest files, GOG game metadata and XboxGames content folders. Scan another library for custom locations. Select titles and choose Find saves. Title matching and Steam userdata searches are best effort. Review suggested folders before selecting them.
 
+### Running copies and saved results
+
+Savepunkt runs once per settings folder. Starting it again shows the open window. A portable copy with its own Data folder can run beside the installed app. Version 1.4.2 and earlier do not take part in this check, so close them first.
+
+Backups made from a named profile save their latest result for each destination in a results-profil file beside the profile. It contains unencrypted paths, the drive label and the volume identity. Deleting the profile in My profiles removes the file.
+
 ### Updates
 
 Open **Settings → Updates** or **Dashboard → Check for updates** for a manual check. Savepunkt checks the latest public GitHub release once at startup by default. An existing preference is preserved, including in portable mode. If you previously disabled startup checks, turn them on in Settings.
