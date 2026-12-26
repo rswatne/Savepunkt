@@ -1,4 +1,4 @@
-# Savepunkt 1.4.2
+# Savepunkt 1.5.0
 
 Savepunkt is a portable Windows app for backing up game saves, application settings and personal projects. Preview your selection, copy it to a separate drive and verify the files with SHA-256.
 
@@ -6,9 +6,9 @@ Savepunkt is a portable Windows app for backing up game saves, application setti
 
 [![Donate with PayPal](docs/donate.svg)](https://www.paypal.com/donate/?business=3VU6UEE3E5K6Q&no_recurring=0&item_name=development&currency_code=NOK)
 
-![Savepunkt with example folders](docs/Savepunkt-1.4.0-light.png)
+![Savepunkt with example folders](docs/Savepunkt-1.5.0-light.png)
 
-![Nordic Blue in dark mode](docs/Savepunkt-1.4.0-dark.png)
+![Nordic Blue in dark mode](docs/Savepunkt-1.5.0-dark.png)
 
 ## Game library · 1.4.0
 
@@ -37,7 +37,7 @@ Choose **Cracked Games → GTA VI · VODKA** or use Quick scan or Deep scan. Sav
 
 Select the files and folders for a game, choose a destination and save a named profile in **My profiles**. Open **Game library** to see each profile, including older profiles. The **Cover** button links local artwork. Favorites appear first. **Back up** uses the saved selection and destination independently of the current main list.
 
-![Game library with sample profiles](docs/Library-1.4.0-dark.png)
+![Game library with sample profiles](docs/Library-1.5.0-dark.png)
 
 **Backup Health** reads the sources and latest matching backup when the library opens or refreshes. Protected means the selected paths and their SHA-256 digests match the stored files and index. Other states flag changes, missing backups, damage or inaccessible sources. This check can take time on large collections.
 

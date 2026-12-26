@@ -1,18 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
 - Connect a backup drive to update the copies waiting for it. Savepunkt asks by default, or backs up automatically for drives you choose in Dashboard → Backup drives.
 - Follow a backup drive to a new letter and update the affected profiles without losing their confirmations.
 - Live Backup, exit rules and schedules refuse a different drive that uses a remembered letter. Back up now on Dashboard copies only to destinations that need it.
 - Schedule all or selected profiles, also while Savepunkt is closed, through a Windows task that needs no administrator approval. Unchanged profiles are skipped and missed times can be caught up.
 - Edit the schedule in its own window from Dashboard or Backup options. Schedules from 1.4.2 keep working until you save a new one.
+- Closing Savepunkt during an automatic drive backup waits until it is finished.
 - Setup moves the Windows task with the installation and removes it on uninstall.
 - Dashboard opens with a protection status for every saved profile, with one suggested action per warning. Existing tools are still below it.
 - A quick check compares names, sizes and times. Verify all files reads the latest copy of each profile and flags damaged ones.
 - Backups made with earlier versions are recognized. Drives are matched by volume identity, so another drive on the same letter is not mistaken for the backup drive.
 - Starting Savepunkt again shows the running window instead of opening a second copy. Installed and portable copies can still run side by side.
-- Save the latest result per profile and destination, with the drive's volume identity, in preparation for protection status in 1.5.0. Backup folders and existing settings are unchanged.
+- Save the latest result per profile and destination, with the drive's volume identity. Backup folders and existing settings are unchanged.
 - Packaging also creates an unpacked portable folder and stops if that folder contains other files.
 - Write SHA256SUMS.txt with LF line endings so sha256sum can check it directly. No app changes.
 
