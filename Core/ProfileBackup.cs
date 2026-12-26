@@ -47,24 +47,26 @@ partial class Savepunkt
         }
         return null;
     }
-    static string ProfileBackup(string file, Profile p, Plan plan, Job job, string label = "", bool automatic = false, bool scheduled = false)
+    static string ProfileBackup(string file, Profile p, Plan plan, Job job, string label = "", bool automatic = false, ICollection<string> only = null)
     {
         var policy = OptionsFor(file);
-        try { CheckProfileBackup(file, p, plan, policy, automatic); }
+        var targets = new[] { p.Target }.Concat(policy.Extra).Distinct(CI).Where(x => only == null || only.Contains(x, CI)).ToArray();
+        if (targets.Length == 0) throw new IOException("The destination has changed. Check the profile.");
+        try { CheckProfileBackup(file, p, plan, policy, automatic, only == null ? p.Target : targets[0]); }
         catch (IOException ex)
         {
-            foreach (var target in new[] { p.Target }.Concat(policy.Extra).Distinct(CI)) SaveFailure(file, target, ex.Message);
+            foreach (var target in targets) SaveFailure(file, target, ex.Message);
             throw;
         }
-        return CopyProfile(file, p, plan, policy, job, label, scheduled);
+        return CopyProfile(file, p, plan, targets, job, label, automatic);
     }
-    static void CheckProfileBackup(string file, Profile p, Plan plan, Policy policy, bool automatic)
+    static void CheckProfileBackup(string file, Profile p, Plan plan, Policy policy, bool automatic, string compare)
     {
         string key = Path.GetFileName(file);
         if (automatic)
         {
             var errors = new List<string>();
-            var versions = Snapshots(new Scope(p), errors);
+            var versions = Snapshots(new Scope(p), errors, compare);
             if (errors.Count != 0) throw new IOException("Review unreadable backup indexes in Game library.");
             var last = versions.FirstOrDefault(v => CI.Equals(ReadStamp(v.Root).ProfileKey, key)) ?? versions.FirstOrDefault();
             string warning = Risk(plan, last);
@@ -73,7 +75,7 @@ partial class Savepunkt
         if (policy.Extra.Count > 0 && (policy.Selection != RuleId(p) || (portable && !confirmedPolicies.Contains(key))))
             throw new IOException("Confirm extra destinations in Protection before backing up.");
     }
-    static string CopyProfile(string file, Profile p, Plan plan, Policy policy, Job job, string label, bool scheduled)
+    static string CopyProfile(string file, Profile p, Plan plan, string[] targets, Job job, string label, bool automatic)
     {
         string key = Path.GetFileName(file), selection = RuleId(p), fingerprint = null;
         // Taken before copying, so an edit made during the backup shows as a change later.
@@ -81,12 +83,12 @@ partial class Savepunkt
         bool saved = true;
         Dictionary<string,string> primary = null;
         var failures = new List<string>();
-        foreach (var target in new[] { p.Target }.Concat(policy.Extra).Distinct(CI))
+        foreach (var target in targets)
         {
             job.Check();
             try
             {
-                if (scheduled && !FamiliarDrive(file, target)) throw new IOException("A different drive is using " + target.Substring(0, 2) + ". Back up once from Game library to allow it.");
+                if (automatic && !FamiliarDrive(file, target)) throw new IOException("A different drive is using " + target.Substring(0, 2) + ". Back up once from Game library to allow it.");
                 var problem = Problem(plan, target);
                 if (problem != "" || plan.Errors.Count > 0) throw new IOException(problem != "" ? problem : "Some sources are unavailable.");
                 job.VerifiedBytes = 0;
@@ -100,7 +102,7 @@ partial class Savepunkt
                 SafeWrite(job.Root, StampFile, Json().Serialize(new SnapshotStamp { ProfileKey = key, Label = label }));
                 saved &= SaveResult(file, target, x =>
                 {
-                    x.Success = x.Attempt; x.Error = null; x.Folder = Path.GetFileName(job.Root);
+                    x.Success = x.Attempt; x.Error = null; x.Waiting = false; x.Folder = Path.GetFileName(job.Root);
                     x.Files = plan.Files.Length; x.Bytes = job.VerifiedBytes;
                     x.Selection = selection; x.Fingerprint = fingerprint;
                 });
@@ -109,7 +111,7 @@ partial class Savepunkt
             catch (Exception ex) { saved &= SaveFailure(file, target, ex.Message); failures.Add(target + "   " + ex.Message); }
         }
         if (failures.Count != 0) throw new IOException("Backup incomplete. Check History.\n" + string.Join("\n", failures));
-        return plan.Files.Length + " files verified per destination\n" + string.Join("\n", new[] { p.Target }.Concat(policy.Extra))
+        return plan.Files.Length + " files verified per destination\n" + string.Join("\n", targets)
             + (saved ? "" : "\nThe backup is complete, but its status could not be saved.");
     }
     static string[] ExpiredCopies(string target, string key, int keep)

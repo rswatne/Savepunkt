@@ -82,7 +82,7 @@ Open **Dashboard → Edit schedule** or **Settings → Backup options → Edit s
 - **All saved profiles** and **Selected profiles** back up each profile to its own destinations. Profiles that are already protected are skipped, and one failed profile does not stop the others. Automatic copies still pause when files are missing or much smaller.
 - **Run when Savepunkt is closed** adds a task for your account in Windows Task Scheduler. No administrator approval is needed. It runs with normal rights while you are signed in, shows a tray icon and closes when done. If Savepunkt is already open, the open copy does the work. Some work PCs block scheduled tasks. In that case turn this option off and keep Savepunkt open.
 - **Catch up after a missed time** runs the backup later if the PC was off or asleep.
-- Scheduled copies refuse a different drive that uses a remembered drive's letter. Back up once from Game library to accept the new drive.
+- Drives that are away are skipped and get their copy later. See Backup drives.
 - **Current selection on the Backup page** works as in earlier versions. Savepunkt must stay open, and changing the selection, filters or destination requires saving the schedule again.
 
 Schedules from 1.4.2 continue unchanged until you save a new one. There is one attempt per planned time. The last result is shown on Dashboard. Save the schedule again after moving a standalone EXE. Setup updates the task when it moves an installation and removes it on uninstall, but only for the account running Setup. Other accounts must save or turn off their own schedule. Portable mode never adds a Windows task.
@@ -104,6 +104,19 @@ Installed games checks Steam manifests, Epic manifest files, GOG game metadata a
 - **Not protected** means no matching backup was found.
 
 The quick check does not read file contents, so it cannot find silent damage. Use **Verify all files** to read the latest copy of each profile on connected drives and check SHA-256. The drive count shows separate volumes. Two folders on the same volume count as one, but two partitions on one physical disk count as two. The current selection on the Backup page is not included unless it is saved as a profile.
+
+### Backup drives
+
+Keep Savepunkt running, for example in the tray. When a drive with your backups is connected, Savepunkt checks which profiles need a new copy there.
+
+- By default it asks first. If the window is hidden, a notification appears and the question waits until you open Savepunkt. Only copies on that drive are updated.
+- **Always back up to this drive automatically** skips the question. Change it per drive in **Dashboard → Backup drives**, where you can also turn the question off. Portable mode always asks.
+- A scheduled backup that finds a drive missing copies to the other destinations and remembers what is waiting. Waiting copies are offered when the drive returns or the next time you open Savepunkt.
+- Closing Savepunkt during an automatic drive backup waits until the backup is finished.
+- If the drive gets a new letter, Savepunkt offers to update the destination in the affected profiles. With automatic backup on, it updates them without asking.
+- Automatic copies, including Live Backup and exit rules, refuse a different drive that uses a remembered letter. Use **Back up** in Game library once to accept a replacement drive.
+
+Drives are recognized by their file system serial number, which changes when a drive is formatted. Two connected clones with the same number are not offered. Wait for the backup to finish and use Windows' Safely Remove Hardware before unplugging. A copy interrupted by unplugging stays waiting, and its incomplete folder can be deleted.
 
 ### Running copies and saved results
 

@@ -58,7 +58,7 @@ partial class Savepunkt
         Get<Button>("Target").Click += (s, e) => { var p = Pick(); if (p != null) { dest = p; Get<TextBlock>("PathLabel").Text = p; } };
         Get<Button>("Start").Click += (s, e) => Preview();
         if (!testing && File.Exists(Path.Combine(store, "session.json"))) try { ApplyProfile(Path.Combine(store, "session.json")); } catch (Exception ex) { Say("Could not load your last selection. " + ex.Message); }
-        w.Closing += (s, e) => { e.Cancel = !Get<Grid>("Main").IsEnabled; if (!e.Cancel && !testing && !changingStore && !background) Remember(); };
+        w.Closing += (s, e) => { e.Cancel = !Get<Grid>("Main").IsEnabled; if (e.Cancel) CloseAfterDrive(); if (!e.Cancel && !testing && !changingStore && !background) Remember(); };
 #if TESTS
  RunWindowTests();
 #else

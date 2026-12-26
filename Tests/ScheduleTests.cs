@@ -68,7 +68,7 @@ partial class Savepunkt
         File.WriteAllText(Path.Combine(root, "One", "slot.sav"), "One data on another drive");
         SaveResult(one, target, x => { }); var results = ResultsFor(one); results.Destinations.ForEach(x => x.Volume = "volume:OTHER"); WriteLocal(ResultsName(one), Json().Serialize(results));
         int count = Backups(target).Length; bool refused = false; var p = ReadProfile(one);
-        try { ProfileBackup(one, p, new Scope(p).Scan(), new Job(), "", true, true); } catch (IOException ex) { refused = ex.Message.Contains("different drive"); }
+        try { ProfileBackup(one, p, new Scope(p).Scan(), new Job(), "", true); } catch (IOException ex) { refused = ex.Message.Contains("different drive"); }
         Require(refused && Backups(target).Length == count, "Unattended backup refuses an unknown drive");
         ProfileBackup(one, p, new Scope(p).Scan(), new Job()); Require(FamiliarDrive(one, target), "Manual backup accepts the new drive");
     }

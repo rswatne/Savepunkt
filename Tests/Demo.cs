@@ -33,6 +33,11 @@ static void ScheduleDemo(){
  foreach(var old in Saved())File.Delete(old);
  foreach(var name in new[]{"Sky Harbor","Northern Trails","CAD projects"})StoreProfile(CurrentProfile(name));
  prefs=new Options{Frequency="Daily",ByProfile=true,AllProfiles=false};prefs.Profiles.Add(Path.GetFileName(Saved()[0]));RenderDialog(ScheduleWindow(x=>false),"Schedule",720,760);
+ var drive=new Volume{Root=@"E:\",Id="volume:DEMO",Label="Backup USB"};
+ var waiting=Saved().Take(2).Select(x=>new DriveJob{File=x,Profile=ReadProfile(x),Configured=@"E:\Game Backups",Path=@"E:\Game Backups"}).ToList();
+ RenderDialog(DriveWindow(drive,waiting),"Drive-connected",560,470);
+ foreach(var file in Saved().Take(1))ChangeResult(file,@"E:\Game Backups",drive,x=>x.Success=DateTime.Today.AddHours(18).ToUniversalTime().ToString("o"));
+ RenderDialog(DrivesWindow(),"Backup-drives",720,420);
  store=live;prefs=options;
 }
 static void RenderDialog(Window d,string label,int width,int height){

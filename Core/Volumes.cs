@@ -16,11 +16,20 @@ partial class Savepunkt
     [DllImport("mpr.dll", CharSet = CharSet.Unicode)]
     static extern int WNetGetConnection(string drive, StringBuilder remote, ref int size);
 
+#if TESTS || DEMO
+    static Dictionary<char, Volume> fakeVolumes;
+#endif
     // The file system serial follows a drive between letters and PCs, and
     // changes when it is formatted. A mapped drive is identified by its share.
     // Returns null when the drive is missing or cannot be identified.
     static Volume VolumeAt(string path)
     {
+#if TESTS || DEMO
+        if (fakeVolumes != null && !string.IsNullOrEmpty(path))
+        {
+            Volume fake; if (fakeVolumes.TryGetValue(char.ToUpperInvariant(path[0]), out fake)) return Directory.Exists(fake.Root) ? fake : null;
+        }
+#endif
         try
         {
             if (string.IsNullOrEmpty(path) || path.Length < 3 || path[1] != ':' || path[2] != '\\') return null;

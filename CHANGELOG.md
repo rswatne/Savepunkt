@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Connect a backup drive to update the copies waiting for it. Savepunkt asks by default, or backs up automatically for drives you choose in Dashboard → Backup drives.
+- Follow a backup drive to a new letter and update the affected profiles without losing their confirmations.
+- Live Backup, exit rules and schedules refuse a different drive that uses a remembered letter. Back up now on Dashboard copies only to destinations that need it.
 - Schedule all or selected profiles, also while Savepunkt is closed, through a Windows task that needs no administrator approval. Unchanged profiles are skipped and missed times can be caught up.
 - Edit the schedule in its own window from Dashboard or Backup options. Schedules from 1.4.2 keep working until you save a new one.
 - Setup moves the Windows task with the installation and removes it on uninstall.

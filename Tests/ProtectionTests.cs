@@ -29,6 +29,7 @@ partial class Savepunkt
         ShowMain(); w.Close();
         UntilDesktop(() => tray.Visible && !w.IsVisible);
         ShowMain(); Require(w.IsVisible && !tray.Visible,"Restore window after close to tray");
+        DriveMessageTest();
         QuitDesktop(); Require(!w.IsVisible && exiting,"Exit bypasses close to tray");
     }
     static void ProtectionTests()

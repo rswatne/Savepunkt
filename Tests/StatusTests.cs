@@ -89,7 +89,7 @@ partial class Savepunkt
         Require(check("same", none).Current && !check("same", none).Connected, "Unplugged drive with an up-to-date copy stays protected");
         Require(!check("new", none).Current && check("new", none).Fix == Fix.Check && check("new", none).Message.Contains("Backup USB"), "Ask for the drive when files changed");
         Require(!check("new", new[] { other }).Connected && check("new", new[] { other }).Message.Contains("different drive"), "Another drive on the same letter is refused");
-        Require(check("new", new[] { other, moved }).Fix == Fix.Profiles && check("new", new[] { moved }).Message.Contains("is now R:"), "Point out a new drive letter");
+        Require(check("new", new[] { other, moved }).Fix == Fix.Relocate && check("new", new[] { moved }).Message.Contains("is now R:"), "Point out a new drive letter");
     }
     static IEnumerable<T> Within<T>(DependencyObject parent) where T : DependencyObject
     {

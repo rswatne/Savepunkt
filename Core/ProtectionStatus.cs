@@ -7,7 +7,7 @@ using System.Threading;
 partial class Savepunkt
 {
     enum Shield { Protected, Attention, None }
-    enum Fix { Nothing, BackUp, Protection, Profiles, Check }
+    enum Fix { Nothing, BackUp, Protection, Profiles, Relocate, Check }
     sealed class ProfileStatus
     {
         public string File, Message;
@@ -16,11 +16,15 @@ partial class Savepunkt
         public Fix Fix;
         public int Drives;
         public DateTime? Last;
+        public List<TargetCheck> Checks = new List<TargetCheck>();
+        // Connected destinations that need a new copy.
+        public string[] Stale { get { return Checks.Where(x => x.Connected && !x.Current).Select(x => x.Path).ToArray(); } }
+        public string[] Away { get { return Checks.Where(x => !x.Connected && !x.Current).Select(x => x.Path).ToArray(); } }
     }
     // One destination as seen by the quick check.
     sealed class TargetCheck
     {
-        public string Path, Volume, Folder, Message;
+        public string Path, Volume, Folder, Message, Moved;
         public bool Current, Known, Connected;
         public DateTime? Last;
         public Fix Fix = Fix.BackUp;
@@ -91,10 +95,10 @@ partial class Savepunkt
                 check.Volume = entry.Volume; check.Folder = entry.Folder; check.Last = ResultTime(entry.Success); check.Known = check.Last != null;
                 check.Current = check.Known && entry.Fingerprint != null && entry.Fingerprint == fingerprint;
                 var moved = LocateOn(target, entry.Volume, volumes);
-                check.Message = moved != null ? char.ToUpperInvariant(DriveName(entry)[0]) + DriveName(entry).Substring(1) + " is now " + moved.Substring(0, 2) + ". Update the destination"
+                check.Message = moved != null ? char.ToUpperInvariant(DriveName(entry)[0]) + DriveName(entry).Substring(1) + " is now " + moved.Substring(0, 2) + ""
                     : volume != null ? "A different drive is using " + target.Substring(0, 2) + ". Connect " + DriveName(entry)
                     : "Connect " + DriveName(entry) + " to update its copy";
-                check.Fix = moved != null ? Fix.Profiles : Fix.Check;
+                check.Moved = moved; check.Fix = moved != null ? Fix.Relocate : Fix.Check;
             }
             else { check.Message = "Drive " + target.Substring(0, 2) + " is not connected"; check.Fix = Fix.Check; }
             return check;
@@ -115,8 +119,7 @@ partial class Savepunkt
     static List<TargetCheck> CheckTargets(string file, Profile p, Policy policy, Scope scope, Plan plan, CancellationToken token)
     {
         var results = ResultsFor(file); string fingerprint = Fingerprint(plan); var volumes = Volumes();
-        return new[] { p.Target }.Concat(policy.Extra).Where(x => !string.IsNullOrEmpty(x) && x.Length >= 3).Distinct(CI)
-            .Select(x => CheckTarget(file, x, results, fingerprint, scope, plan, volumes, token)).ToList();
+        return TargetsOf(p, policy).Select(x => CheckTarget(file, x, results, fingerprint, scope, plan, volumes, token)).ToList();
     }
     // Compares names, sizes and times. It never reads file contents.
     static ProfileStatus QuickStatus(string file, Profile p, CancellationToken token = default(CancellationToken))
@@ -129,7 +132,7 @@ partial class Savepunkt
             try { policy = OptionsFor(file); }
             catch (Exception) { status.Message = "Protection settings cannot be read"; status.Fix = Fix.Protection; return status; }
             var scope = new Scope(p); var plan = scope.Scan(token);
-            var checks = CheckTargets(file, p, policy, scope, plan, token);
+            var checks = status.Checks = CheckTargets(file, p, policy, scope, plan, token);
             status.Last = checks.Where(x => x.Known).Max(x => x.Last);
             status.Drives = checks.Where(x => x.Current).Select(x => x.Volume).Distinct(CI).Count();
             if (plan.Errors.Count > 0 || plan.Files.Length == 0)

@@ -20,6 +20,7 @@ partial class Savepunkt
         // Schedules saved before 1.5.0 have ByProfile off and keep using the active selection.
         public bool ByProfile, AllProfiles = true, Background = true, CatchUp = true;
         public List<string> Profiles = new List<string>();
+        public List<DriveRule> DriveRules = new List<DriveRule>();
         public string LastRun = "", LastResult = "";
     }
     static Options prefs = new Options();

@@ -12,6 +12,8 @@ partial class Savepunkt
         public string Success, Folder, Selection, Fingerprint;
         // Folders that failed verification. Never fall back to these.
         public List<string> Damaged = new List<string>();
+        // The drive was away the last time this copy was due.
+        public bool Waiting;
         public int Files;
         public long Bytes;
     }
@@ -53,32 +55,36 @@ partial class Savepunkt
     // Unattended backups never write to a drive that replaced a remembered one.
     static bool FamiliarDrive(string file, string target)
     {
-        var known = ResultsFor(file).Destinations.Where(x => x.Volume != null && CI.Equals(x.Path, target)).ToArray();
+        var known = ResultsFor(file).Destinations.Where(x => x.Volume != null && x.Success != null && CI.Equals(x.Path, target)).ToArray();
         var volume = VolumeAt(target);
-        return known.Length == 0 || volume == null || known.Any(x => x.Volume == volume.Id);
+        return known.Length == 0 || volume == null || known.Any(x => CI.Equals(x.Volume, volume.Id));
     }
-    // Returns false when the outcome could not be saved. The backup itself stands.
-    static bool SaveResult(string file, string target, Action<BackupResult> change)
+    static bool ChangeResult(string file, string target, Volume volume, Action<BackupResult> change)
     {
         if (string.IsNullOrEmpty(target)) return true;
         try
         {
             lock (resultLock)
             {
-                var results = ResultsFor(file);
-                var entry = ResultEntry(results, target, VolumeAt(target));
-                entry.Attempt = DateTime.UtcNow.ToString("o");
-                change(entry);
+                var results = ResultsFor(file); change(ResultEntry(results, target, volume));
                 WriteLocal(ResultsName(file), Json().Serialize(results));
             }
             return true;
         }
         catch { return false; }
     }
+    // Returns false when the outcome could not be saved. The backup itself stands.
+    static bool SaveResult(string file, string target, Action<BackupResult> change)
+    {
+        return ChangeResult(file, target, VolumeAt(target), x => { x.Attempt = DateTime.UtcNow.ToString("o"); change(x); });
+    }
     static bool SaveFailure(string file, string target, string message)
     {
-        return SaveResult(file, target, x => x.Error = message);
+        // A drive that is away, or replaced by another one, keeps its own record.
+        var volume = FamiliarDrive(file, target) ? VolumeAt(target) : null;
+        return ChangeResult(file, target, volume, x => { x.Attempt = DateTime.UtcNow.ToString("o"); x.Error = message; x.Waiting = volume == null; });
     }
+    static void MarkWaiting(string file, string target) { ChangeResult(file, target, null, x => x.Waiting = true); }
     static void ForgetResults(string file)
     {
         try { File.Delete(System.IO.Path.Combine(store, ResultsName(file))); }

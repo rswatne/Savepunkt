@@ -50,7 +50,7 @@ partial class Savepunkt
         string text = o.Frequency + (o.Frequency == "Weekly" ? " on " + (DayOfWeek)o.Weekday : "") + (o.Frequency == "At sign-in" ? "" : " at " + o.Time);
         return !o.ByProfile ? text : text + (o.AllProfiles ? " for all profiles" : " for selected profiles");
     }
-    enum RunState { Copied, Unchanged, Problem }
+    enum RunState { Copied, Unchanged, Waiting, Problem }
     // Unchanged profiles are skipped, so a daily schedule does not fill the drive.
     static RunState RunScheduled(string file, out string message)
     {
@@ -60,8 +60,11 @@ partial class Savepunkt
             var p = ReadProfile(file); message = p.Name;
             var status = QuickStatus(file, p);
             if (status.State == Shield.Protected) return RunState.Unchanged;
+            // Drives that are away get their copy when they are connected again.
+            foreach (var target in status.Away) MarkWaiting(file, target);
+            if (status.Fix == Fix.Check && status.Away.Length > 0) return RunState.Waiting;
             if (status.Fix != Fix.BackUp) { message += ": " + status.Message; return RunState.Problem; }
-            ProfileBackup(file, p, new Scope(p).Scan(), new Job(), "", true, true);
+            ProfileBackup(file, p, new Scope(p).Scan(), new Job(), "", true, status.Stale);
             return RunState.Copied;
         }
         catch (Exception ex) { message += ": " + ex.Message.Replace("\n", " "); return RunState.Problem; }
@@ -69,7 +72,7 @@ partial class Savepunkt
     static async void RunProfileSchedule(DateTime now)
     {
         var panel = Get<Grid>("Main"); occupied = true; panel.IsEnabled = false;
-        var problems = new List<string>(); int copied = 0, same = 0;
+        var problems = new List<string>(); int copied = 0, same = 0, waiting = 0;
         try
         {
             CheckStorage();
@@ -80,12 +83,12 @@ partial class Savepunkt
             if (files.Length == 0) problems.Add("No scheduled profiles were found.");
             foreach (var file in files)
             {
-                Say("Scheduled backup   ·   " + (copied + same + problems.Count + 1) + " of " + files.Length);
+                Say("Scheduled backup   ·   " + (copied + same + waiting + problems.Count + 1) + " of " + files.Length);
                 string message = null;
                 var state = await Task.Run(() => RunScheduled(file, out message));
-                if (state == RunState.Copied) copied++; else if (state == RunState.Unchanged) same++; else problems.Add(message);
+                if (state == RunState.Copied) copied++; else if (state == RunState.Unchanged) same++; else if (state == RunState.Waiting) waiting++; else problems.Add(message);
             }
-            scheduleStatus = "Scheduled backup   ·   " + copied + " backed up   ·   " + same + " unchanged" + (problems.Count == 0 ? "" : "   ·   " + problems.Count + " need attention\n" + string.Join("\n", problems));
+            scheduleStatus = "Scheduled backup   ·   " + copied + " backed up   ·   " + same + " unchanged" + (waiting == 0 ? "" : "   ·   " + waiting + " waiting for a drive") + (problems.Count == 0 ? "" : "   ·   " + problems.Count + " need attention\n" + string.Join("\n", problems));
         }
         catch (Exception e) { problems.Add(e.Message); scheduleStatus = "Schedule stopped · " + e.Message; }
         finally

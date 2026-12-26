@@ -68,6 +68,7 @@ partial class Savepunkt
         var options = new WrapPanel(); b.Children.Add(options);
         Action reopen = () => { d.Close(); w.Dispatcher.BeginInvoke(new Action(Dashboard)); };
         Act(options, "Edit schedule", () => { if (EditSchedule(d)) reopen(); });
+        Act(options, "Backup drives", () => { var drives = DrivesWindow(); drives.Owner = d; drives.ShowDialog(); });
         Act(options, "Backup options", () => { if (Preferences(d)) reopen(); });
         Note(b, "Savepunkt " + AppVersion, true);
         BindUpdates(d, b);
@@ -122,21 +123,33 @@ partial class Savepunkt
     }
     static string FixTitle(Fix fix)
     {
-        return fix == Fix.BackUp ? "Back up now" : fix == Fix.Protection ? "Review protection" : fix == Fix.Profiles ? "Edit profile" : "Check again";
+        return fix == Fix.BackUp ? "Back up now" : fix == Fix.Protection ? "Review protection" : fix == Fix.Profiles ? "Edit profile" : fix == Fix.Relocate ? "Use new letter" : "Check again";
     }
     static void ApplyFix(Window d, ProfileStatus item, Action refresh)
     {
         if (item.Fix == Fix.Protection) Protection(d, item.File, item.Profile, () => { });
         else if (item.Fix == Fix.Profiles) { d.Close(); Profiles(); return; }
-        else if (item.Fix == Fix.BackUp && !BackUpProfile(d, item.File, item.Profile, item.Message)) return;
+        else if (item.Fix == Fix.Relocate)
+        {
+            foreach (var check in item.Checks.Where(x => x.Moved != null).ToArray())
+            {
+                if (MessageBox.Show(d, "Use " + check.Moved + " for " + item.Profile.Name + "?\n\nIt is the same drive as before. The profile now points to " + check.Path + ".", "Drive letter changed", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+                MoveDestination(item.File, check.Path, check.Moved);
+            }
+        }
+        else if (item.Fix == Fix.BackUp)
+        {
+            if (!BackUpProfile(d, item.File, item.Profile, item.Message, item.Stale)) return;
+            foreach (var target in item.Away) MarkWaiting(item.File, target);
+        }
         refresh();
     }
-    static bool BackUpProfile(Window d, string file, Profile p, string note = null)
+    static bool BackUpProfile(Window d, string file, Profile p, string note = null, string[] only = null)
     {
         var scope = new Scope(p); var roots = scope.Roots;
         if (roots.Length == 0 || string.IsNullOrEmpty(p.Target)) throw new Exception("Update the profile with sources and destination.");
-        if (MessageBox.Show(d, (note == null ? "" : note + ".\n\n") + "Back up these sources to " + p.Target + "?\n\n" + string.Join("\n", roots.Take(10)) + (roots.Length > 10 ? "\nAnd " + (roots.Length - 10) + " more" : "") + "\n\nClose the game first.", "Back up " + p.Name, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return false;
-        RunTool(d, "Back up " + p.Name, j => ProfileBackup(file, p, scope.Scan(), j).Split('\n').ToList());
+        if (MessageBox.Show(d, (note == null ? "" : note + ".\n\n") + "Back up these sources to " + (only == null ? p.Target : string.Join(" and ", only)) + "?\n\n" + string.Join("\n", roots.Take(10)) + (roots.Length > 10 ? "\nAnd " + (roots.Length - 10) + " more" : "") + "\n\nClose the game first.", "Back up " + p.Name, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return false;
+        RunTool(d, "Back up " + p.Name, j => ProfileBackup(file, p, scope.Scan(), j, "", false, only).Split('\n').ToList());
         return true;
     }
 }

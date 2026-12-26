@@ -68,10 +68,10 @@ partial class Savepunkt
         public string Title;
         public string Label { get { return (string.IsNullOrEmpty(Title) ? "" : Title + "   ·   ") + Directory.GetCreationTime(Root).ToString("yyyy-MM-dd   HH:mm:ss") + "   ·   " + Files.Count + " files"; } }
     }
-    static List<Snapshot> Snapshots(Scope scope, List<string> errors)
+    static List<Snapshot> Snapshots(Scope scope, List<string> errors, string target = null)
     {
         var result = new List<Snapshot>();
-        foreach (var root in Backups(scope.Profile.Target).OrderByDescending(Directory.GetCreationTimeUtc))
+        foreach (var root in Backups(target ?? scope.Profile.Target).OrderByDescending(Directory.GetCreationTimeUtc))
         {
             try
             {

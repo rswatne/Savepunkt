@@ -24,10 +24,10 @@ partial class Savepunkt
         menu.Items.Add("Open Savepunkt", null, (s, e) => ShowMain());
         menu.Items.Add("Preview backup", null, (s, e) => { ShowMain(); if (!occupied && Get<Grid>("Main").IsEnabled) Preview(); });
         menu.Items.Add("Exit", null, (s, e) => { if (!occupied && Get<Grid>("Main").IsEnabled && !System.Windows.Interop.ComponentDispatcher.IsThreadModal) QuitDesktop(); else ShowMain(); });
-        tray.ContextMenuStrip = menu; tray.DoubleClick += (s, e) => ShowMain();
+        tray.ContextMenuStrip = menu; tray.DoubleClick += (s, e) => ShowMain(); tray.BalloonTipClicked += (s, e) => { if (!background) ShowMain(); };
         w.StateChanged += (s, e) => { if (prefs.Tray && w.WindowState == WindowState.Minimized) HideDesktop(); };
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-        timer.Tick += (s, e) => Scheduled();
+        timer.Tick += (s, e) => { Scheduled(); CheckDrives(); };
         var liveTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         liveTimer.Tick += (s,e) => PollLive(); liveTimer.Start();
         var gameTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -51,6 +51,7 @@ partial class Savepunkt
             if (hiddenLogin) { HideDesktop(); w.Opacity = 1; w.ShowInTaskbar = true; }
             timer.Start();
             Scheduled();
+            WatchDrives(); CheckDrives();
             if (prefs.Updates)
             {
                 var next = await CheckRelease();
