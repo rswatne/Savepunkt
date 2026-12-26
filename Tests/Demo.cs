@@ -21,6 +21,13 @@ static void LibraryDemo(){
  RenderDialog(d,"Library",840,820);
  RenderDialog(FindGamesWindow(new string[0],new string[0]),"Find-games",720,685);
 }
+static void DashboardDemo(){
+ var list=new List<ProfileStatus>();
+ Action<string,Shield,Fix,string,int,int> add=(name,state,fix,message,drives,days)=>{var p=CurrentProfile(name);list.Add(new ProfileStatus{File=name,Profile=p,State=state,Fix=fix,Message=message,Drives=drives,Last=state==Shield.None?(DateTime?)null:DateTime.Today.AddDays(-days).AddHours(18)});};
+ add("Sky Harbor",Shield.Protected,Fix.Nothing,null,2,0);add("Northern Trails",Shield.Protected,Fix.Nothing,null,2,0);add("CAD projects",Shield.Protected,Fix.Nothing,null,1,1);
+ add("Winter Keep",Shield.Attention,Fix.BackUp,"Changed since the last backup",0,6);add("Photos",Shield.Attention,Fix.Check,"Connect \"Backup USB\" to update its copy",0,3);add("Notes",Shield.None,Fix.BackUp,"No backup on E: yet",0,0);
+ var d=BuildDashboard();ShowStatus(d,(Panel)((StackPanel)d.FindName("Body")).Children[0],list,()=>{});RenderDialog(d,"Dashboard",720,1000);
+}
 static void RenderDialog(Window d,string label,int width,int height){
  var outer=(FrameworkElement)d.Content;
  d.Content=null;
@@ -34,7 +41,7 @@ static void RenderDialog(Window d,string label,int width,int height){
  using(var file=File.Create("outputs/"+label+"-"+(night?"dark":"light")+".png"))png.Save(file);
 }
 static void Demo(){
- LibraryDemo();
+ LibraryDemo();DashboardDemo();
  var settings=SettingsWindow();
  ((TextBlock)settings.FindName("StorePath")).Text=@"Portable mode is off" + "\n" + @"C:\Users\Demo\AppData\Local\Savepunkt";
  ((TextBlock)settings.FindName("CurrentFolder")).Text=@"E:\Game Backups";

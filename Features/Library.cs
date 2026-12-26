@@ -65,10 +65,7 @@ partial class Savepunkt
         Scope scope; try { scope = new Scope(p); } catch { health.Text = "Invalid profile"; return; }
         Act(actions, "Back up", () =>
         {
-            var roots = scope.Roots;
-            if (roots.Length == 0 || string.IsNullOrEmpty(p.Target)) throw new Exception("Update the profile with sources and destination.");
-            if (MessageBox.Show(d, "Back up these sources to " + p.Target + "?\n\n" + string.Join("\n", roots.Take(10)) + (roots.Length > 10 ? "\nAnd " + (roots.Length - 10) + " more" : "") + "\n\nClose the game first.", "Back up " + p.Name, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-            RunTool(d, "Back up " + p.Name, j => ProfileBackup(file, p, scope.Scan(), j).Split('\n').ToList()); refresh();
+            if (BackUpProfile(d, file, p)) refresh();
         }, true);
         var snapshots = new List<Snapshot>();
         var timeline = Act(actions, "Timeline & restore", () => { Timeline(d, p.Name, snapshots); refresh(); }); timeline.IsEnabled = false;

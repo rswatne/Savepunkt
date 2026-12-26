@@ -14,6 +14,7 @@ Savepunkt.csproj is the Visual Studio entry point and version source. The net48 
 | ZIP, comparison and cleanup | Core/ZipExport.cs, Verification.cs, Features/Retention.cs |
 | Portable settings and schedules | Core/Storage.cs, Options.cs, Scheduler.cs, Features/Preferences.cs |
 | Single running copy, drive identity, results per profile and drive | Core/SingleInstance.cs, Volumes.cs, BackupResults.cs, Tests/FoundationTests.cs |
+| Protection status and quick check | Core/ProtectionStatus.cs, Features/Dashboard.cs, Tests/StatusTests.cs |
 | Dashboard, tray, releases | Features/Dashboard.cs, Desktop.cs, Updates.cs |
 | Tests | Tests/Runner.cs, LegacyTests.cs, FeatureTests.cs, CustomSourceTests.cs |
 | Game library, health, timeline and duplicates | Features/Library.cs, Core/GameSnapshots.cs |

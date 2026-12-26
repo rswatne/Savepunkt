@@ -14,14 +14,40 @@ partial class Savepunkt
     static void Dashboard() { try { BuildDashboard().ShowDialog(); } catch (Exception e) { Say(e.Message); } }
     static Window BuildDashboard()
     {
-        StackPanel b, a; var d = Sheet("Dashboard", out b, out a); d.Height = Math.Min(SystemParameters.WorkArea.Height, 730);
+        StackPanel b, a; var d = Sheet("Dashboard", out b, out a); d.Height = Math.Min(SystemParameters.WorkArea.Height, 760);
+        var hero = new StackPanel(); b.Children.Add(hero);
+        var cancel = new System.Threading.CancellationTokenSource(); bool closed = false;
+        Action refresh = null;
+        refresh = async () =>
+        {
+            if (closed) return;
+            cancel.Cancel(); cancel = new System.Threading.CancellationTokenSource(); var token = cancel.Token;
+            hero.Children.Clear(); var title = Note(hero, "Checking your profiles…", true); title.FontSize = 20;
+            var notes = new StackPanel(); var profiles = ProfileList(notes); var list = new List<ProfileStatus>();
+            try
+            {
+                foreach (var pair in profiles)
+                {
+                    if (profiles.Count > 1) title.Text = "Checking " + (list.Count + 1) + " of " + profiles.Count + "…";
+                    list.Add(await Task.Run(() => QuickStatus(pair.Key, pair.Value, token), token));
+                    if (token.IsCancellationRequested) return;
+                }
+                hero.Children.Clear(); ShowStatus(d, hero, list, refresh);
+                if (profiles.Count > 0) hero.Children.Add(notes);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { title.Text = "Could not check your profiles. " + ex.Message; }
+        };
+        d.Loaded += (s, e) => refresh(); d.Closed += (s, e) => { closed = true; cancel.Cancel(); };
+
+        Note(b, "Current selection", true);
         var cards = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 }; b.Children.Add(cards);
-        foreach (var item in new[] { new[] { "Selected sources", Selected().Length.ToString() }, new[] { "Free space", Free(dest) < 0 ? "Unavailable" : SizeText(Free(dest)) }, new[] { "Schedule", prefs.Frequency } })
+        foreach (var item in new[] { new[] { "Selected sources", Selected().Length.ToString() }, new[] { "Free space", Free(dest) < 0 ? "Unavailable" : SizeText(Free(dest)) }, new[] { "Schedule", prefs.Frequency == "Daily" || prefs.Frequency == "Weekly" ? prefs.Frequency + " " + prefs.Time : prefs.Frequency } })
         {
             var panel = new StackPanel(); Note(panel, item[0]); Note(panel, item[1], true);
             cards.Children.Add(new Border { Child = panel, Padding = new Thickness(10), Margin = new Thickness(3), CornerRadius = new CornerRadius(14), Background = Paint("E3E6FE") });
         }
-        Note(b, activeName + "   ·   " + Saved().Length + " saved profiles   ·   " + (dest ?? "Choose a destination"), true);
+        Note(b, activeName + "   ·   " + (dest ?? "Choose a destination"));
         var last = HistoryLines().FirstOrDefault(); string[] parts = last == null ? new string[0] : last.Split('\t');
         Note(b, parts.Length < 4 ? "No backup history yet." : "Last run   ·   " + parts[0] + "   ·   " + parts[2] + "\n" + parts[1]);
         if (scheduleStatus != "") Note(b, scheduleStatus);
@@ -39,5 +65,71 @@ partial class Savepunkt
         Note(b, "Savepunkt " + AppVersion, true);
         BindUpdates(d, b);
         Act(a, "Close", d.Close); return d;
+    }
+    static void ShowStatus(Window d, Panel host, List<ProfileStatus> list, Action refresh)
+    {
+        bool safe = list.Count > 0 && list.All(x => x.State == Shield.Protected);
+        var top = new DockPanel { Margin = new Thickness(0, 0, 0, 6) }; host.Children.Add(top);
+        if (list.Count > 0)
+        {
+            var side = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(side, Dock.Right); top.Children.Add(side);
+            Act(side, "Verify all files", () =>
+            {
+                RunTool(d, "Verify all files", j => VerifyProfiles(list.Select(x => new KeyValuePair<string, Profile>(x.File, x.Profile)), j)); refresh();
+            });
+        }
+        Mark(top, safe ? Shield.Protected : Shield.Attention, 26);
+        var words = new StackPanel(); top.Children.Add(words);
+        Note(words, Headline(list), true).FontSize = 20;
+        Note(words, list.Count == 0 ? "Save a profile to see whether its files are backed up." : "Quick check of names, sizes and times at " + DateTime.Now.ToString("HH:mm") + ".");
+        if (list.Count == 0) Act(host, "Create a profile", () => { d.Close(); Profiles(); }, true);
+        bool primary = true;
+        foreach (var item in list.Where(x => x.State != Shield.Protected).OrderBy(x => x.State == Shield.None ? 0 : 1).ThenBy(x => x.Profile.Name, CI))
+        {
+            var row = new DockPanel();
+            host.Children.Add(new Border { Child = row, Padding = new Thickness(14, 8, 10, 8), Margin = new Thickness(2, 4, 2, 4), CornerRadius = new CornerRadius(15), Background = Paint("FFE2C6") });
+            var side = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(side, Dock.Right); row.Children.Add(side);
+            Act(side, FixTitle(item.Fix), () => ApplyFix(d, item, refresh), primary && item.Fix == Fix.BackUp);
+            if (item.Fix == Fix.BackUp) primary = false;
+            Mark(row, item.State, 18);
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; row.Children.Add(text);
+            Note(text, item.Profile.Name).FontWeight = FontWeights.SemiBold;
+            Note(text, item.Message + (item.Last == null ? "" : "   ·   Last backup " + Ago(item.Last.Value, DateTime.Now)));
+        }
+        var good = list.Where(x => x.State == Shield.Protected).OrderBy(x => x.Profile.Name, CI).ToArray();
+        if (good.Length == 0) return;
+        var card = Card(host);
+        foreach (var item in good)
+        {
+            var row = new DockPanel(); card.Children.Add(row);
+            var side = Note(row, (item.Drives == 1 ? "1 drive" : item.Drives + " drives") + (item.Last == null ? "" : "   ·   " + Ago(item.Last.Value, DateTime.Now)));
+            DockPanel.SetDock(side, Dock.Right);
+            Mark(row, Shield.Protected, 16); Note(row, item.Profile.Name);
+        }
+    }
+    static void Mark(DockPanel row, Shield state, double size)
+    {
+        var icon = new TextBlock { Text = state == Shield.Protected ? "\uE73E" : "\uE7BA", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = size, Margin = new Thickness(2, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = Paint(state == Shield.Protected ? "00645F" : "994608") };
+        System.Windows.Automation.AutomationProperties.SetName(icon, state == Shield.Protected ? "Protected" : state == Shield.None ? "Not protected" : "Needs attention");
+        row.Children.Add(icon);
+    }
+    static string FixTitle(Fix fix)
+    {
+        return fix == Fix.BackUp ? "Back up now" : fix == Fix.Protection ? "Review protection" : fix == Fix.Profiles ? "Edit profile" : "Check again";
+    }
+    static void ApplyFix(Window d, ProfileStatus item, Action refresh)
+    {
+        if (item.Fix == Fix.Protection) Protection(d, item.File, item.Profile, () => { });
+        else if (item.Fix == Fix.Profiles) { d.Close(); Profiles(); return; }
+        else if (item.Fix == Fix.BackUp && !BackUpProfile(d, item.File, item.Profile, item.Message)) return;
+        refresh();
+    }
+    static bool BackUpProfile(Window d, string file, Profile p, string note = null)
+    {
+        var scope = new Scope(p); var roots = scope.Roots;
+        if (roots.Length == 0 || string.IsNullOrEmpty(p.Target)) throw new Exception("Update the profile with sources and destination.");
+        if (MessageBox.Show(d, (note == null ? "" : note + ".\n\n") + "Back up these sources to " + p.Target + "?\n\n" + string.Join("\n", roots.Take(10)) + (roots.Length > 10 ? "\nAnd " + (roots.Length - 10) + " more" : "") + "\n\nClose the game first.", "Back up " + p.Name, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return false;
+        RunTool(d, "Back up " + p.Name, j => ProfileBackup(file, p, scope.Scan(), j).Split('\n').ToList());
+        return true;
     }
 }

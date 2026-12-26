@@ -87,6 +87,16 @@ Storage management protects the newest N backup folders across all profiles at t
 
 Installed games checks Steam manifests, Epic manifest files, GOG game metadata and XboxGames content folders. Scan another library for custom locations. Select titles and choose Find saves. Title matching and Steam userdata searches are best effort. Review suggested folders before selecting them.
 
+### Protection status
+
+**Dashboard** checks each saved profile when it opens.
+
+- **Protected** means every destination holds a copy that matches the current source names, sizes and times. An unplugged drive still counts if nothing changed since its last recorded copy.
+- **Needs attention** covers changed files, missing sources, failed backups and drives that must be connected. Each warning has one suggested action.
+- **Not protected** means no matching backup was found.
+
+The quick check does not read file contents, so it cannot find silent damage. Use **Verify all files** to read the latest copy of each profile on connected drives and check SHA-256. The drive count shows separate volumes. Two folders on the same volume count as one, but two partitions on one physical disk count as two. The current selection on the Backup page is not included unless it is saved as a profile.
+
 ### Running copies and saved results
 
 Savepunkt runs once per settings folder. Starting it again shows the open window. A portable copy with its own Data folder can run beside the installed app. Version 1.4.2 and earlier do not take part in this check, so close them first.

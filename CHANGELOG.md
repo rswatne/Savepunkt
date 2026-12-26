@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Dashboard opens with a protection status for every saved profile, with one suggested action per warning. Existing tools are still below it.
+- A quick check compares names, sizes and times. Verify all files reads the latest copy of each profile and flags damaged ones.
+- Backups made with earlier versions are recognized. Drives are matched by volume identity, so another drive on the same letter is not mistaken for the backup drive.
 - Starting Savepunkt again shows the running window instead of opening a second copy. Installed and portable copies can still run side by side.
 - Save the latest result per profile and destination, with the drive's volume identity, in preparation for protection status in 1.5.0. Backup folders and existing settings are unchanged.
 - Packaging also creates an unpacked portable folder and stops if that folder contains other files.
