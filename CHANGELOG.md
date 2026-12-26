@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Packaging also creates an unpacked portable folder and stops if that folder contains other files.
+- Write SHA256SUMS.txt with LF line endings so sha256sum can check it directly. No app changes.
+
 ## 1.4.2
 
 - Grouped Settings by topic and highlighted Backup options with the current copy method, exclusion count, schedule and destination.

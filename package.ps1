@@ -10,12 +10,19 @@ try {
   $name="Savepunkt-$version"
   $out=Join-Path $PSScriptRoot "artifacts\$version"
   if($PortableOnly){$out=Join-Path $out "portable-only"}
+  $unpacked=Join-Path $out "$name-portable"
+  if(Test-Path -LiteralPath $unpacked){
+    $known="$name.exe",'LICENSE','Data','Data\Savepunkt.portable' | ForEach-Object {Join-Path $unpacked $_}
+    $extra=Get-ChildItem -LiteralPath $unpacked -Recurse -Force | Where-Object {$_.FullName -notin $known}
+    if($extra){throw "$unpacked contains other files, such as portable settings. Move the folder before packaging."}
+  }
   $stage=Join-Path $PSScriptRoot ('obj\package-'+[guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Force $out,"$stage\Data" | Out-Null
   Copy-Item -LiteralPath $exe.FullName -Destination "$stage\$name.exe"
   Copy-Item LICENSE $stage
   New-Item -ItemType File "$stage\Data\Savepunkt.portable" | Out-Null
   Compress-Archive -Path "$stage\*" -DestinationPath "$out\$name-portable.zip" -Force
+  Expand-Archive -LiteralPath "$out\$name-portable.zip" -DestinationPath $unpacked -Force
   if($PortableOnly){Write-Host "$out\$name-portable.zip";return}
   Copy-Item $exe.FullName "$out\$name.exe"
   if(!$Compiler){
@@ -41,7 +48,8 @@ try {
   }
   Compress-Archive -Path "$sourceRoot\*" -DestinationPath "$out\$name-source.zip" -Force
   $files="$name.exe","$name-Setup.exe","$name-portable.zip","$name-source.zip"
-  $files | ForEach-Object { (Get-FileHash "$out\$_" -Algorithm SHA256).Hash.ToLower()+"  $_" } | Set-Content "$out\SHA256SUMS.txt" -Encoding ascii
+  $sums=$files | ForEach-Object { (Get-FileHash "$out\$_" -Algorithm SHA256).Hash.ToLower()+"  $_" }
+  [IO.File]::WriteAllText("$out\SHA256SUMS.txt",($sums -join "`n")+"`n",[Text.Encoding]::ASCII)
   Write-Host "Built $out"
 } finally {
   if($stage -and (Test-Path -LiteralPath $stage)){

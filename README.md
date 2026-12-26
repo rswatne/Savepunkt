@@ -139,7 +139,7 @@ Open Savepunkt.csproj in Visual Studio 2022 with the .NET desktop workload, or u
 .\release.ps1                # Verify local distribution hashes without publishing
 ~~~
 
-The full package appears in artifacts/<version> with the installer, standalone EXE, portable ZIP, source archive and SHA256SUMS.txt. Supply -Compiler to package.ps1 for a custom ISCC.exe location. The installer and app are unsigned. The packaging script includes only project sources and resources. It never imports an existing portable Data folder.
+The full package appears in artifacts/<version> with the installer, standalone EXE, portable ZIP, unpacked portable folder, source archive and SHA256SUMS.txt. Packaging stops if the unpacked folder contains other files, such as portable settings. Supply -Compiler to package.ps1 for a custom ISCC.exe location. The installer and app are unsigned. The packaging script includes only project sources and resources. It never imports an existing portable Data folder.
 
 Use release.ps1 -Publish only after explicit approval and a reviewed push to main. It requires authenticated GitHub CLI, creates a release at the matching commit and verifies downloaded assets. See PROJECT.md for the module map.
 
