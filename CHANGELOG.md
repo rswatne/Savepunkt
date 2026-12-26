@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Schedule all or selected profiles, also while Savepunkt is closed, through a Windows task that needs no administrator approval. Unchanged profiles are skipped and missed times can be caught up.
+- Edit the schedule in its own window from Dashboard or Backup options. Schedules from 1.4.2 keep working until you save a new one.
+- Setup moves the Windows task with the installation and removes it on uninstall.
 - Dashboard opens with a protection status for every saved profile, with one suggested action per warning. Existing tools are still below it.
 - A quick check compares names, sizes and times. Verify all files reads the latest copy of each profile and flags damaged ones.
 - Backups made with earlier versions are recognized. Drives are matched by volume identity, so another drive on the same letter is not mistaken for the backup drive.

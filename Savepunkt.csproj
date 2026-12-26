@@ -24,7 +24,7 @@
   <ItemGroup>
     <Compile Include="App.cs;MainWindow.xaml.cs;Core\*.cs;Features\*.cs;Themes\*.cs;Views\*.cs" />
     <Compile Include="Tests\*.cs" Condition="'$(Configuration)'=='Tests' Or '$(Configuration)'=='Demo'" />
-    <Reference Include="System.Windows.Forms;System.Drawing;System.Xaml;WindowsBase;PresentationCore;PresentationFramework;System.Web.Extensions;System.IO.Compression;System.Net.Http;Microsoft.VisualBasic" />
+    <Reference Include="System.Windows.Forms;System.Drawing;System.Xaml;WindowsBase;PresentationCore;PresentationFramework;System.Web.Extensions;System.IO.Compression;System.Net.Http;Microsoft.CSharp;System.Core;System.Xml.Linq;Microsoft.VisualBasic" />
     <EmbeddedResource Include="*.xaml;Views\*.xaml;Themes\*.xaml" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\applications.json" LogicalName="applications" />
     <EmbeddedResource Include="Resources\db" LogicalName="db" />

@@ -46,6 +46,8 @@ Name: "{autodesktop}\Savepunkt"; Filename: "{app}\Savepunkt.exe"; Tasks: desktop
 [Run]
 Filename: "{app}\Savepunkt.exe"; Description: "Launch Savepunkt"; Flags: nowait postinstall skipifsilent; Check: OfferLaunch
 Filename: "{app}\Savepunkt.exe"; Flags: nowait runasoriginaluser skipifnotsilent; Check: IsAppUpdate
+[UninstallRun]
+Filename: "{app}\Savepunkt.exe"; Parameters: "--remove-task"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveScheduledTask"
 [Code]
 function InstallRoot(Param: String): String;
 begin

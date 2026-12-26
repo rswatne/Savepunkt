@@ -70,7 +70,7 @@ partial class Savepunkt
         ProfileBackup(file, p, new Scope(p).Scan(), new Job());
         Require(check().State == Shield.Protected, "New backup clears the damage");
         Directory.Delete(Backups(primary).Single(x => Path.GetFileName(x) == ResultsFor(file).Destinations.Single(y => y.Path == primary).Folder), true);
-        Require(check().State == Shield.Attention, "Deleted backup is noticed");
+        Require(check().State == Shield.Attention, "Never fall back to a damaged copy");
 
         bool stopped = false;
         try { QuickStatus(file, p, new CancellationToken(true)); } catch (OperationCanceledException) { stopped = true; }

@@ -50,7 +50,8 @@ partial class Savepunkt
         Note(b, activeName + "   ·   " + (dest ?? "Choose a destination"));
         var last = HistoryLines().FirstOrDefault(); string[] parts = last == null ? new string[0] : last.Split('\t');
         Note(b, parts.Length < 4 ? "No backup history yet." : "Last run   ·   " + parts[0] + "   ·   " + parts[2] + "\n" + parts[1]);
-        if (scheduleStatus != "") Note(b, scheduleStatus);
+        var result = scheduleStatus != "" ? scheduleStatus : prefs.ByProfile ? prefs.LastResult : "";
+        if (!string.IsNullOrEmpty(result)) Note(b, result);
         var row = new WrapPanel(); b.Children.Add(row);
         if (parts.Length == 4 && File.Exists(Path.Combine(parts[3], "Savepunkt.tsv"))) Act(row, "Verify last backup", () => RunTool(d, "Verification", j => VerifyBackup(parts[3], j)), true);
         Act(row, "Preview selection", () => { d.Close(); Preview(); });
@@ -61,7 +62,13 @@ partial class Savepunkt
         Act(tools, "Installed games", () => { d.Close(); Games(null); });
         Note(b, "Automation and filters", true);
         Note(b, (prefs.Smart ? "Smart Backup" : "Full copies") + "   ·   " + Patterns(prefs.Exclude).Length + " exclusion rules");
-        Act(b, "Backup options", () => { var old = prefs; Preferences(d); if (old != prefs) { d.Close(); w.Dispatcher.BeginInvoke(new Action(Dashboard)); } });
+        var coming = prefs.ByProfile ? NextRun(prefs, DateTime.Now) : null;
+        Note(b, ScheduleSummary(prefs) + (coming == null ? "" : "   ·   Next " + coming.Value.ToString("dddd HH:mm")));
+        var warning = TaskProblem(); if (warning != null) Note(b, warning).Foreground = Paint("994608");
+        var options = new WrapPanel(); b.Children.Add(options);
+        Action reopen = () => { d.Close(); w.Dispatcher.BeginInvoke(new Action(Dashboard)); };
+        Act(options, "Edit schedule", () => { if (EditSchedule(d)) reopen(); });
+        Act(options, "Backup options", () => { if (Preferences(d)) reopen(); });
         Note(b, "Savepunkt " + AppVersion, true);
         BindUpdates(d, b);
         Act(a, "Close", d.Close); return d;

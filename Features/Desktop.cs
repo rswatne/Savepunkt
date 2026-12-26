@@ -15,7 +15,7 @@ partial class Savepunkt
     static bool exiting;
     static void QuitDesktop() { exiting = true; w.Close(); }
     static void HideDesktop() { tray.Visible = true; w.Hide(); }
-    static void ShowMain() { w.Show(); w.WindowState = WindowState.Normal; w.Activate(); if (tray != null) tray.Visible = false; }
+    static void ShowMain() { background = false; w.Show(); w.WindowState = WindowState.Normal; w.Activate(); if (tray != null) tray.Visible = false; }
     static void Desktop(string[] args)
     {
         BindDonation(w); ReadOptions(); ReadRules(); atLogin = args.Contains("--scheduled"); if (portable) prefs.Frequency = "Off";

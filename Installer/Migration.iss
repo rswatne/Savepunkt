@@ -100,7 +100,7 @@ end;
 
 function FinishMove(NewDir: String; CrossMode: Boolean): Boolean;
 var Command, NewCommand: String;
-    Hive: Integer;
+    Hive, TaskCode: Integer;
 begin
   Result := False;
   if (NewDir = '') or SamePath(NewDir,PreviousDir) or
@@ -118,6 +118,9 @@ begin
     NewCommand := '"' + NewDir + ExeName + '" --scheduled';
     if not RegWriteStringValue(HKCU,LoginKey,LoginName,NewCommand) then exit;
   end;
+  { The new program moves this account's scheduled task. It ignores tasks for other copies. }
+  if not Exec(NewDir + ExeName,'--move-task "' + PreviousDir + ExeName + '"','',SW_HIDE,ewWaitUntilTerminated,TaskCode) or (TaskCode <> 0) then
+    Log('Scheduled task was not updated. Save the schedule again in Savepunkt.');
   RemoveOldShortcut(ExpandConstant('{autoprograms}\Savepunkt.lnk'));
   RemoveOldShortcut(ExpandConstant('{autodesktop}\Savepunkt.lnk'));
   if not DeleteFile(PreviousDir + ExeName) then exit;

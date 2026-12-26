@@ -28,6 +28,13 @@ static void DashboardDemo(){
  add("Winter Keep",Shield.Attention,Fix.BackUp,"Changed since the last backup",0,6);add("Photos",Shield.Attention,Fix.Check,"Connect \"Backup USB\" to update its copy",0,3);add("Notes",Shield.None,Fix.BackUp,"No backup on E: yet",0,0);
  var d=BuildDashboard();ShowStatus(d,(Panel)((StackPanel)d.FindName("Body")).Children[0],list,()=>{});RenderDialog(d,"Dashboard",720,1000);
 }
+static void ScheduleDemo(){
+ var live=store;var options=prefs;store=Directory.CreateDirectory(Path.GetFullPath("outputs/demo-data")).FullName;
+ foreach(var old in Saved())File.Delete(old);
+ foreach(var name in new[]{"Sky Harbor","Northern Trails","CAD projects"})StoreProfile(CurrentProfile(name));
+ prefs=new Options{Frequency="Daily",ByProfile=true,AllProfiles=false};prefs.Profiles.Add(Path.GetFileName(Saved()[0]));RenderDialog(ScheduleWindow(x=>false),"Schedule",720,760);
+ store=live;prefs=options;
+}
 static void RenderDialog(Window d,string label,int width,int height){
  var outer=(FrameworkElement)d.Content;
  d.Content=null;
@@ -70,6 +77,7 @@ static void Demo(){
  var tree=new BrowserTree(branch,picks,SyncRows);body.Children.Add(tree.Panel);
  foreach(var row in tree.Panel.Children.OfType<DockPanel>())foreach(var button in row.Children.OfType<Button>())button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button));
  g.UpdateLayout();bmp.Render(g);var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));using(var f=File.Create(night?"outputs/Savepunkt-1.0-dark.png":"outputs/Savepunkt-1.0-light.png"))png.Save(f);
+ ScheduleDemo();
 }
 #endif
 }

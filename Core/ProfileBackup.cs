@@ -47,7 +47,7 @@ partial class Savepunkt
         }
         return null;
     }
-    static string ProfileBackup(string file, Profile p, Plan plan, Job job, string label = "", bool automatic = false)
+    static string ProfileBackup(string file, Profile p, Plan plan, Job job, string label = "", bool automatic = false, bool scheduled = false)
     {
         var policy = OptionsFor(file);
         try { CheckProfileBackup(file, p, plan, policy, automatic); }
@@ -56,7 +56,7 @@ partial class Savepunkt
             foreach (var target in new[] { p.Target }.Concat(policy.Extra).Distinct(CI)) SaveFailure(file, target, ex.Message);
             throw;
         }
-        return CopyProfile(file, p, plan, policy, job, label);
+        return CopyProfile(file, p, plan, policy, job, label, scheduled);
     }
     static void CheckProfileBackup(string file, Profile p, Plan plan, Policy policy, bool automatic)
     {
@@ -73,7 +73,7 @@ partial class Savepunkt
         if (policy.Extra.Count > 0 && (policy.Selection != RuleId(p) || (portable && !confirmedPolicies.Contains(key))))
             throw new IOException("Confirm extra destinations in Protection before backing up.");
     }
-    static string CopyProfile(string file, Profile p, Plan plan, Policy policy, Job job, string label)
+    static string CopyProfile(string file, Profile p, Plan plan, Policy policy, Job job, string label, bool scheduled)
     {
         string key = Path.GetFileName(file), selection = RuleId(p), fingerprint = null;
         // Taken before copying, so an edit made during the backup shows as a change later.
@@ -86,6 +86,7 @@ partial class Savepunkt
             job.Check();
             try
             {
+                if (scheduled && !FamiliarDrive(file, target)) throw new IOException("A different drive is using " + target.Substring(0, 2) + ". Back up once from Game library to allow it.");
                 var problem = Problem(plan, target);
                 if (problem != "" || plan.Errors.Count > 0) throw new IOException(problem != "" ? problem : "Some sources are unavailable.");
                 job.VerifiedBytes = 0;

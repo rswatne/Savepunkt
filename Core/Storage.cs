@@ -109,6 +109,7 @@ partial class Savepunkt
                 string detail = portable ? "Keep your portable files in Data and use this PC's local settings next time." : existing ? "Use the existing portable settings in Data. They will not be overwritten." : "Copy your current selection, theme, saved profiles and history to Data beside the app. This includes private folder names and paths. The original files stay on this PC.";
                 if (MessageBox.Show(d, detail + "\n\n" + (portable ? localStore : portableStore) + "\n\nSavepunkt will close. Open it again to use the new mode.", "Portable mode", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
                 SaveProfile(activeName, "session.json");
+                if (!portable && NeedsTask(prefs)) throw new Exception("Turn off the schedule before switching to portable mode.");
                 if (!portable && (prefs.StartWithWindows || prefs.Frequency == "At sign-in")) throw new Exception("Turn off Windows startup and the sign-in schedule before switching to portable mode.");
                 if (portable) DisablePortable(); else EnablePortable(!existing);
                 changingStore = true; d.DialogResult = true;

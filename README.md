@@ -77,7 +77,15 @@ Rules in Backup options apply across profiles. Separate names or patterns with s
 
 ### Scheduling and tray
 
-Choose sources and destination, review Preview, then save your schedule. Daily and weekly schedules use local 24-hour time and require Savepunkt to stay open. A missed time can run later that day. There is one attempt per scheduled day. A change to the source selection, filters or destination requires saving the schedule again. Review the status after reconnecting an unavailable drive.
+Open **Dashboard → Edit schedule** or **Settings → Backup options → Edit schedule**. Daily and weekly schedules use local 24-hour time.
+
+- **All saved profiles** and **Selected profiles** back up each profile to its own destinations. Profiles that are already protected are skipped, and one failed profile does not stop the others. Automatic copies still pause when files are missing or much smaller.
+- **Run when Savepunkt is closed** adds a task for your account in Windows Task Scheduler. No administrator approval is needed. It runs with normal rights while you are signed in, shows a tray icon and closes when done. If Savepunkt is already open, the open copy does the work. Some work PCs block scheduled tasks. In that case turn this option off and keep Savepunkt open.
+- **Catch up after a missed time** runs the backup later if the PC was off or asleep.
+- Scheduled copies refuse a different drive that uses a remembered drive's letter. Back up once from Game library to accept the new drive.
+- **Current selection on the Backup page** works as in earlier versions. Savepunkt must stay open, and changing the selection, filters or destination requires saving the schedule again.
+
+Schedules from 1.4.2 continue unchanged until you save a new one. There is one attempt per planned time. The last result is shown on Dashboard. Save the schedule again after moving a standalone EXE. Setup updates the task when it moves an installation and removes it on uninstall, but only for the account running Setup. Other accounts must save or turn off their own schedule. Portable mode never adds a Windows task.
 
 At sign-in registers the current EXE for this Windows user after confirmation. Keep it in place and set scheduling to Off before moving the EXE. No Windows service is installed. At the top of **Settings**, use **Startup and system tray** to start Savepunkt at Windows sign-in, start hidden, minimize to the tray or hide on X. Changes are saved immediately. The sign-in schedule also enables startup. Double-click the tray icon to restore the window. Right-click and choose Exit to quit. Disable both startup and sign-in backup before moving the EXE. Portable mode disables sign-in registration and requires re-enabling schedules each session.
 

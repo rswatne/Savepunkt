@@ -60,6 +60,14 @@ try {
   Get-ItemProperty $key | Select-Object InstallLocation,UninstallString,DisplayName | Format-List
   Set-Content "$old\personal.txt" 'keep'
   Set-Content "$base\portable\Data\Savepunkt.portable" 'keep'
+  # The task name is fixed per account, so only test it when no real schedule exists.
+  $tasks=New-Object -ComObject Schedule.Service; $tasks.Connect(); $folder=$tasks.GetFolder('\')
+  $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value; $task="Savepunkt backup $sid"
+  $testTask=!(Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue)
+  if($testTask){
+    $xml='<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"><Triggers><TimeTrigger><StartBoundary>2099-01-01T00:00:00</StartBoundary></TimeTrigger></Triggers><Principals><Principal id="Author"><UserId>'+$sid+'</UserId><LogonType>InteractiveToken</LogonType></Principal></Principals><Actions Context="Author"><Exec><Command>'+$old+'\Savepunkt.exe</Command><Arguments>--run-schedule</Arguments></Exec></Actions></Task>'
+    $null=$folder.RegisterTask($task,$xml,6,$null,$null,3)
+  } else {Write-Host 'Scheduled task check skipped. This account has a real Savepunkt schedule.'}
   Set-ItemProperty -Path $run -Name $login -Value ('"'+$old+'\Savepunkt.exe" --scheduled')
   Invoke-FixtureSetup "$base\portable" 'blocked'
   if(!(Test-Path "$old\Savepunkt.exe") -or (Test-Path "$base\portable\Savepunkt.exe")){throw 'Portable guard'}
@@ -70,12 +78,18 @@ try {
   if((Test-Path "$old\Savepunkt.exe") -or !(Test-Path "$new\Savepunkt.exe") -or (Get-Content "$old\personal.txt") -ne 'keep'){Get-Content "$base\moved.log" -Tail 10;throw "Move failed $base"}
   if((Get-ItemPropertyValue $run $login) -ne ('"'+$new+'\Savepunkt.exe" --scheduled')){throw 'Startup mismatch'}
   if((New-Object -ComObject WScript.Shell).CreateShortcut("$base\icons\Savepunkt.lnk").TargetPath -ne "$new\Savepunkt.exe"){throw 'Shortcut mismatch'}
+  if($testTask -and (Get-ScheduledTask -TaskName $task).Actions[0].Execute -ne "$new\Savepunkt.exe"){throw 'Scheduled task was not moved'}
   Invoke-FixtureSetup $new 'inplace'
   if(!(Test-Path "$new\Savepunkt.exe")){throw 'In-place failed'}
   Write-Host 'Verified move, portable guard, user file, login, shortcut and in-place upgrade.'
 } finally {
   foreach($dir in $new,$old){
     if(Test-Path "$dir\unins000.exe"){Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -WindowStyle Hidden -Wait}
+  }
+  if($testTask){
+    $left=Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue
+    if($left -and $left.Actions[0].Execute -like "$base\*"){Unregister-ScheduledTask -TaskName $task -Confirm:$false;throw 'Uninstall left the scheduled task'}
+    Write-Host 'Scheduled task moved and removed with the fixture.'
   }
   Remove-ItemProperty $run -Name $login -ErrorAction SilentlyContinue
 }

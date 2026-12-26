@@ -101,11 +101,8 @@ partial class Savepunkt
         var summary = (TextBlock)d.FindName("BackupSummary");
         Action refreshBackup = () => {
             var count = Patterns(prefs.Exclude).Length;
-            string schedule = prefs.Frequency == "Off" ? "Schedule off" : prefs.Frequency;
-            if (schedule == "Weekly") schedule += " on " + (DayOfWeek)prefs.Weekday;
-            if (prefs.Frequency == "Daily" || prefs.Frequency == "Weekly") schedule += " at " + prefs.Time;
             summary.Text = (prefs.Smart ? "Smart Backup" : "Full copies") + "  ·  " +
-                count + (count == 1 ? " exclusion" : " exclusions") + "  ·  " + schedule;
+                count + (count == 1 ? " exclusion" : " exclusions") + "  ·  " + ScheduleSummary(prefs);
         };
         refreshBackup();
         ((Button)d.FindName("BackupPreferences")).Click += (s, e) => { Preferences(d); refreshDesktop(); refreshBackup(); };

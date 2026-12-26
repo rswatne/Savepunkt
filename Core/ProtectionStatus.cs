@@ -45,10 +45,10 @@ partial class Savepunkt
     }
     // Backups made before results were saved. Copies keep the source timestamp,
     // so size and time are enough for a quick check. FAT stores two-second steps.
-    static void CheckOlderBackup(TargetCheck check, string key, Scope scope, Plan plan, CancellationToken token)
+    static void CheckOlderBackup(TargetCheck check, string key, ICollection<string> damaged, Scope scope, Plan plan, CancellationToken token)
     {
         string root = null; Dictionary<string, string> files = null;
-        foreach (var folder in Backups(check.Path))
+        foreach (var folder in Backups(check.Path).Where(x => !damaged.Contains(Path.GetFileName(x))).OrderByDescending(Directory.GetCreationTimeUtc))
         {
             token.ThrowIfCancellationRequested();
             try
@@ -106,7 +106,7 @@ partial class Savepunkt
             check.Known = true; check.Folder = entry.Folder; check.Last = ResultTime(entry.Success);
             check.Current = entry.Fingerprint != null && entry.Fingerprint == fingerprint;
         }
-        else CheckOlderBackup(check, Path.GetFileName(file), scope, plan, token);
+        else CheckOlderBackup(check, Path.GetFileName(file), entry == null ? new List<string>() : entry.Damaged, scope, plan, token);
         if (!check.Current)
             check.Message = entry != null && !string.IsNullOrEmpty(entry.Error) ? "Last backup failed: " + entry.Error
                 : check.Known ? "Changed since the last backup" : "No backup on " + target.Substring(0, 2) + " yet";
@@ -182,6 +182,7 @@ partial class Savepunkt
                     SaveResult(pair.Key, check.Path, x =>
                     {
                         x.Folder = check.Folder; x.Fingerprint = null; x.Error = "The latest copy is damaged. Make a new backup";
+                        if (!x.Damaged.Contains(check.Folder)) x.Damaged.Add(check.Folder);
                         x.Success = x.Success ?? time.ToUniversalTime().ToString("o");
                     });
                 }

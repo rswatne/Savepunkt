@@ -10,6 +10,8 @@ partial class Savepunkt
     {
         public string Path, Volume, Label, Attempt, Error;
         public string Success, Folder, Selection, Fingerprint;
+        // Folders that failed verification. Never fall back to these.
+        public List<string> Damaged = new List<string>();
         public int Files;
         public long Bytes;
     }
@@ -30,6 +32,7 @@ partial class Savepunkt
             if (!File.Exists(path) || Link(path) || new FileInfo(path).Length > 1000000) return new ProfileResults();
             var saved = Json().Deserialize<ProfileResults>(File.ReadAllText(path));
             if (saved == null || saved.Destinations == null) return new ProfileResults();
+            foreach (var entry in saved.Destinations.Where(x => x != null && x.Damaged == null)) entry.Damaged = new List<string>();
             saved.Destinations.RemoveAll(x => x == null || string.IsNullOrEmpty(x.Path) || x.Path.Length < 3);
             return saved;
         }
@@ -46,6 +49,13 @@ partial class Savepunkt
         entry.Path = target;
         if (volume != null) { entry.Volume = volume.Id; entry.Label = volume.Label; }
         return entry;
+    }
+    // Unattended backups never write to a drive that replaced a remembered one.
+    static bool FamiliarDrive(string file, string target)
+    {
+        var known = ResultsFor(file).Destinations.Where(x => x.Volume != null && CI.Equals(x.Path, target)).ToArray();
+        var volume = VolumeAt(target);
+        return known.Length == 0 || volume == null || known.Any(x => x.Volume == volume.Id);
     }
     // Returns false when the outcome could not be saved. The backup itself stands.
     static bool SaveResult(string file, string target, Action<BackupResult> change)

@@ -39,6 +39,14 @@ partial class Savepunkt
     static bool atLogin;
     static async void Scheduled()
     {
+        if (prefs.ByProfile)
+        {
+            if (!CanWatch()) return;
+            var now = DateTime.Now; bool due = ProfilesDue(prefs, scheduleRequested ? now.AddSeconds(30) : now, atLogin);
+            scheduleRequested = atLogin = false;
+            if (due) RunProfileSchedule(now.AddSeconds(30));
+            return;
+        }
         if (occupied || changingStore || !Due(prefs, DateTime.Now, atLogin) || !Get<Grid>("Main").IsEnabled || System.Windows.Interop.ComponentDispatcher.IsThreadModal) return;
         bool login = atLogin; atLogin = false;
         var panel = Get<Grid>("Main"); occupied = true; panel.IsEnabled = false;

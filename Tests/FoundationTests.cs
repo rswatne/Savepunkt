@@ -20,23 +20,25 @@ partial class Savepunkt
         finally { store = previous; prefs = prior; }
     }
     // Mutex ownership is per thread, so a second copy is played by another thread.
-    static bool OtherCopy(string folder, int wait, out bool answered)
+    static bool OtherCopy(string folder, int wait, out bool answered, bool schedule = false)
     {
         bool start = false, reply = false;
-        var thread = new Thread(() => { using (var other = new SingleInstance(folder)) start = other.AcquireOrShow(wait, out reply); });
+        var thread = new Thread(() => { using (var other = new SingleInstance(folder)) start = other.AcquireOrAsk(wait, schedule, out reply); });
         thread.Start(); thread.Join(); answered = reply; return start;
     }
     static void InstanceTests(string root)
     {
-        bool answered; int shown = 0;
+        bool answered; int shown = 0, ran = 0;
         var first = new SingleInstance(store);
-        Require(first.AcquireOrShow(0, out answered), "First copy starts");
-        first.Listen(() => Interlocked.Increment(ref shown));
+        Require(first.AcquireOrAsk(0, false, out answered), "First copy starts");
+        first.Listen(() => Interlocked.Increment(ref shown), () => Interlocked.Increment(ref ran));
         Require(!OtherCopy(store.ToUpperInvariant() + "\\", 5000, out answered) && answered && SpinWait.SpinUntil(() => shown > 0, 3000), "Second copy shows the first and stops");
+        int before = shown;
+        Require(!OtherCopy(store, 5000, out answered, true) && answered && SpinWait.SpinUntil(() => ran > 0, 3000) && shown == before, "Scheduled start hands over without showing the window");
         Require(OtherCopy(Path.Combine(root, "portable"), 0, out answered), "Separate settings folder can run alongside");
         first.StopListening();
         Require(!OtherCopy(store, 400, out answered) && !answered, "Unresponsive copy is reported");
-        shown = 0; first.Listen(() => Interlocked.Increment(ref shown));
+        shown = 0; first.Listen(() => Interlocked.Increment(ref shown), () => Interlocked.Increment(ref ran));
         Require(SpinWait.SpinUntil(() => shown > 0, 3000), "Pending request is answered once listening");
         first.StopListening();
         var takeover = Task.Run(() => { bool reply; return OtherCopy(store, 10000, out reply); });
